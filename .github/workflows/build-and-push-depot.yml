@@ -16,8 +16,9 @@ concurrency:
 
 env:
   DEPOT_AIS: registry.depot.dev/9q8jcs5cd0
-  DEPOT_PRODESP: registry.depot.dev/v66jhnplxn:metabase-saopaulo-0.64.1
-  GHCR: ghcr.io/bradoctech/metabase:saopaulo-0.64.1
+  DEPOT_PRODESP: registry.depot.dev/v66jhnplxn
+  GHCR: ghcr.io/bradoctech/metabase
+  RELEASE_TAG: metabase-0.64.1-saopaulo
 
 jobs:
   build:
@@ -101,9 +102,11 @@ jobs:
           docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$DEPOT_AIS:metabase-v64"
           docker push "$DEPOT_AIS:metabase-v64"
 
-          docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$DEPOT_PRODESP"
-          docker push "$DEPOT_PRODESP"
+          for registry in "$DEPOT_AIS" "$DEPOT_PRODESP"; do
+            docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$registry:$RELEASE_TAG"
+            docker push "$registry:$RELEASE_TAG"
+          done
 
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$GHCR"
-          docker push "$GHCR"
+          docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$GHCR:$RELEASE_TAG"
+          docker push "$GHCR:$RELEASE_TAG"
