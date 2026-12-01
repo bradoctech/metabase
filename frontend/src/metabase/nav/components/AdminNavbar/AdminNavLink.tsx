@@ -23,7 +23,6 @@ export const AdminNavLink = ({
     to={to}
     className={S.AdminNavLink}
     data-selected={isSelected || undefined}
-    bg={isSelected ? "navbar-admin-inverse" : undefined}
     style={{ overflow: isInMobileNav ? "visible" : "hidden" }}
   >
     {children}

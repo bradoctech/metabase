@@ -2,6 +2,7 @@
 import type { MetabaseThemeV2 } from "../../types";
 import { DARK_THEME_ACCENT_COLORS } from "../accent-colors";
 import { getBaseColorsForThemeDefinitionOnly } from "../base-colors";
+import { SP_DARK_BRAND_COLORS, SP_DARK_THEME_COLORS } from "../sp-theme";
 
 const baseColors = getBaseColorsForThemeDefinitionOnly();
 
@@ -283,5 +284,7 @@ export const getDarkTheme = (
   colors: {
     ...getDeprecatedColors(brand),
     ...getActualColors(brand),
+    ...SP_DARK_THEME_COLORS,
+    ...(brand !== baseColors.brand ? SP_DARK_BRAND_COLORS : {}),
   },
 });

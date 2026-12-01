@@ -1,6 +1,7 @@
 import { deriveChartShadeColor, deriveChartTintColor } from "./accents";
 import { getBaseColorsForThemeDefinitionOnly } from "./constants/base-colors";
 import { PROTECTED_COLORS } from "./constants/protected-colors";
+import { SP_BRAND_RAMP } from "./constants/sp-theme";
 import { getDarkTheme } from "./constants/themes/dark";
 import { getLightTheme } from "./constants/themes/light";
 import { deriveFullMetabaseTheme } from "./derive-theme";
@@ -141,11 +142,11 @@ describe("deriveFullMetabaseTheme", () => {
       ["light" as const, getLightTheme],
       ["dark" as const, getDarkTheme],
     ])(
-      "replaces the %s brand ramp with Ocean when the brand color is not customized",
+      "uses the %s SP brand ramp when the brand color is not customized",
       (colorScheme, getTheme) => {
         const derived = deriveFullMetabaseTheme({ colorScheme });
 
-        expect(derived.colors).toMatchObject(getTheme(baseColors.ocean).colors);
+        expect(derived.colors).toMatchObject(getTheme(SP_BRAND_RAMP).colors);
         expect(derived.colors).not.toMatchObject(
           getTheme(baseColors.brand).colors,
         );

@@ -41,11 +41,12 @@ describe("charts", () => {
       count: color("accent1"), // existing colors are not changed
       sum: color("accent0"), // a color from the palette because accent1 would be preferred, but it's already used
       profit: color("feedback-positive"), // a preferred color
-      S0: color("accent0-dark"), // the next color from palette
-      S1: color("accent1-dark"), // only dark accents are used when there are <= 16 keys
-      S2: color("accent2"),
-      S3: color("accent2-dark"),
-      S4: color("accent3"),
+      // The black shade equals accent0, which is already assigned to sum.
+      S0: color("accent1-dark"),
+      S1: color("accent2"),
+      S2: color("accent2-dark"),
+      S3: color("accent3"),
+      S4: color("accent3-dark"),
     });
   });
 
@@ -60,11 +61,11 @@ describe("charts", () => {
       sum: color("accent0"), // a color from the palette because accent1 would be preferred, but it's already used
       profit: color("feedback-positive"), // a preferred color
       S0: color("accent0-light"), // the next color from palette
-      S1: color("accent0-dark"), // both light and dark accents are used when there are > 16 series
-      S2: color("accent1-light"),
-      S3: color("accent1-dark"),
-      S4: color("accent2"),
-      S28: color("accent2"), // we have 24 colors in the palette, that's why they would repeat after 24 keys
+      S1: color("accent1-light"), // accent0-dark repeats the black assigned to sum
+      S2: color("accent1-dark"),
+      S3: color("accent2"),
+      S4: color("accent2-light"),
+      S28: color("accent2-dark"),
     });
   });
 

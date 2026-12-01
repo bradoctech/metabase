@@ -6,6 +6,7 @@ import type { ColorSettings } from "metabase-types/api";
 import { deriveAllAccentColors, mapChartColorsToAccents } from "./accents";
 import { getBaseColorsForThemeDefinitionOnly } from "./constants/base-colors";
 import { PROTECTED_COLORS } from "./constants/protected-colors";
+import { SP_BRAND_RAMP } from "./constants/sp-theme";
 import { getThemeFromColorScheme } from "./theme-from-color-scheme";
 import type {
   MetabaseColorKey,
@@ -42,9 +43,8 @@ export function deriveFullMetabaseTheme({
 
   const embeddingColors = embeddingThemeOverride?.colors;
 
-  // When instance doesn't have custom brand color configured, we replace brand
-  // ramp (which is generated dynamically using color-mix to work with custom colors)
-  // with a hand-picked `ocean` ramp
+  // The default SP palette uses literal colors. Keep the dynamic ramp when
+  // whitelabel, embedding or the caller supplies a custom brand.
   const shouldKeepBrandRampDynamic =
     forceDynamicBrandRamp ||
     Boolean(
@@ -57,7 +57,7 @@ export function deriveFullMetabaseTheme({
 
   const baseTheme = getThemeFromColorScheme(
     colorScheme,
-    shouldKeepBrandRampDynamic ? baseColors.brand : baseColors.ocean,
+    shouldKeepBrandRampDynamic ? baseColors.brand : SP_BRAND_RAMP,
   );
 
   // Unjustified type cast. FIXME

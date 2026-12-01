@@ -1,6 +1,7 @@
 import type { MetabaseThemeV2 } from "../../types";
 import { LIGHT_THEME_ACCENT_COLORS } from "../accent-colors";
 import { getBaseColorsForThemeDefinitionOnly } from "../base-colors";
+import { SP_LIGHT_BRAND_COLORS, SP_LIGHT_THEME_COLORS } from "../sp-theme";
 
 const baseColors = getBaseColorsForThemeDefinitionOnly();
 
@@ -289,5 +290,7 @@ export const getLightTheme = (
   colors: {
     ...getDeprecatedColors(brand),
     ...getActualColors(brand),
+    ...SP_LIGHT_THEME_COLORS,
+    ...(brand !== baseColors.brand ? SP_LIGHT_BRAND_COLORS : {}),
   },
 });

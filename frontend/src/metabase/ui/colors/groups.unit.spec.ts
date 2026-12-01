@@ -5,18 +5,25 @@ import { color } from "./palette";
 
 describe("groups", () => {
   describe("getAccentColors", () => {
-    it("should return main accent colors without gray by default", () => {
-      const colors = getAccentColors({ gray: false });
-      expect(colors).not.toContain(Color(color("accent-gray")).hex());
-      expect(colors).not.toContain(Color(color("accent-gray-light")).hex());
-      expect(colors).not.toContain(Color(color("accent-gray-dark")).hex());
+    const grayNames = ["accent-gray", "accent-gray-light", "accent-gray-dark"];
+
+    it("should omit the gray entries when requested", () => {
+      const options = { gray: false };
+      const named = getNamedAccentColors(options);
+
+      const names = named.map(({ name }) => name);
+
+      grayNames.forEach((name) => expect(names).not.toContain(name));
+      expect(getAccentColors(options)).toEqual(named.map(({ value }) => value));
     });
 
-    it("should include gray when specified", () => {
-      const colors = getAccentColors();
-      expect(colors).toContain(Color(color("accent-gray")).hex());
-      expect(colors).toContain(Color(color("accent-gray-light")).hex());
-      expect(colors).toContain(Color(color("accent-gray-dark")).hex());
+    it("should include the gray entries by default", () => {
+      const named = getNamedAccentColors();
+
+      expect(named.map(({ name }) => name)).toEqual(
+        expect.arrayContaining(grayNames),
+      );
+      expect(getAccentColors()).toEqual(named.map(({ value }) => value));
     });
   });
 
