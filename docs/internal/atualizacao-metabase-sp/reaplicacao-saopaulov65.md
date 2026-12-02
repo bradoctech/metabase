@@ -28,3 +28,13 @@ A adaptação usa o componente de texto responsivo da v65 e mantém o componente
 No Jest, 21 suítes e 115 testes da home passaram usando os caminhos exatos dos testes no checkout principal. A execução por trecho de caminho também encontrava as suítes da cópia antiga em `.merge-sp/`. Oxlint, Stylelint, formatação e `git diff --check` passaram.
 
 O Rspack compilou a aplicação e o Chromium confirmou os X-rays reais do Sample Database, com Recentes e Populares simulados na sessão de navegador. Em 01/12/2026, o usuário aprovou os cinco cenários manuais, incluindo o reteste de Recentes, Populares e títulos longos com conteúdo elegível no H2 local. [Smoke da home](../smoke-tests/saopaulov65-smoke.md#lote-2--home)
+
+## Lote 3 — Dashboards
+
+Os cards com fundo recebem a sombra SP, raio de 8 px e borda zero. Texto e cabeçalho com fundo oculto ficam sem sombra nos estados cobertos pela v64. A legenda do título usa peso 600 e o espaçamento do contêiner de gráfico com legenda passa a 8 px dentro do dashboard. Na pergunta, o contêiner conserva os 14 px oficiais.
+
+Os cabeçalhos salvo e automático recuperam a referência ao logo do Governo de São Paulo por URL relativa à instância, com o logo ocultado pelo estilo SP. Os menus, controles de foco, indicador de histórico, abas com borda de ponta a ponta e fluxo de edição da v65 continuam disponíveis.
+
+No Jest, passaram 27 suítes e 271 testes de cards, cabeçalhos, menus, edição, X-ray e geometria da legenda. Oxlint, Stylelint, formatação e `git diff --check` passaram.
+
+O dashboard **Smoke Dashboard V65** contém uma pizza, um escalar com descrição e um texto sem fundo no H2 isolado. Os cinco cenários (DS65-01 a DS65-05) receberam aceite manual local em 01/12/2026. [Smoke dos dashboards](../smoke-tests/saopaulov65-smoke.md#lote-3--dashboards)

@@ -184,3 +184,83 @@ HM65-03:
 HM65-04:
 HM65-05:
 ```
+
+## Lote 3 — Dashboards
+
+Use a `saopaulov65` em `http://localhost:3002` com o administrador de teste. No H2 isolado, abra **Nossas análises → Smoke Home V65 → Smoke Dashboard V65**. O painel contém uma pizza, um escalar com descrição e um texto com o fundo oculto.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| DS65-01 | Sombra, borda e cantos dos cards | OK — confirmado pelo usuário em 01/12/2026 |
+| DS65-02 | Legenda e espaçamento no painel e na pergunta | OK — confirmado pelo usuário em 01/12/2026 |
+| DS65-03 | Card de texto com fundo oculto | OK — confirmado pelo usuário em 01/12/2026 |
+| DS65-04 | Hover, teclado e modo de edição | OK — confirmado pelo usuário em 01/12/2026 |
+| DS65-05 | Cabeçalhos do dashboard salvo e do X-ray | OK — confirmado pelo usuário em 01/12/2026 |
+
+### DS65-01 — Estilo dos cards
+
+**Pré-requisito** — dashboard de teste aberto no modo de visualização.
+
+1. Em janela larga, compare a pizza **Produtos por categoria — Smoke V65** e o escalar **Total de produtos — Smoke V65**.
+2. Confira os quatro cantos, a sombra e a borda. Se usar DevTools, inspecione o contêiner do card e veja se `border-radius` é `8px`.
+3. Faça a mesma comparação no tema escuro pelo perfil da conta.
+
+**Esperado** — os cards com fundo têm raio de 8 px, sombra discreta e borda zero. Os dados permanecem legíveis nos dois temas.
+
+### DS65-02 — Legenda e espaçamento
+
+**Pré-requisito** — pizza carregada no dashboard de teste.
+
+1. Confira se o título acima da pizza e a legenda ficam legíveis e se o gráfico cabe no card.
+2. Se usar DevTools, confira peso `600` no título do card e `8px` de padding inferior, esquerdo e direito em `[data-testid="chart-with-legend"]`.
+3. Abra a própria pergunta **Produtos por categoria — Smoke V65** pelo título do card ou pela coleção **Smoke Home V65**. Compare o mesmo contêiner na pergunta com o do painel.
+
+**Esperado** — a pizza mantém legenda e gráfico visíveis. O espaçamento do contêiner é de 8 px no dashboard e 14 px na pergunta.
+
+### DS65-03 — Texto sem fundo
+
+**Pré-requisito** — dashboard de teste no modo de visualização.
+
+1. Localize **Texto do smoke com fundo oculto**, abaixo da pizza.
+2. Compare com os cards com fundo. Entre no modo de edição e confira o texto novamente.
+3. Saia da edição com **Cancelar**.
+
+**Esperado** — em visualização, o texto aparece sobre o fundo do painel, com borda e sombra ausentes. Em edição, o texto segue editável e sem sombra própria.
+
+### DS65-04 — Hover, teclado e edição
+
+**Pré-requisito** — dashboard de teste aberto com permissão para editar.
+
+1. Passe o mouse sobre o card **Total de produtos — Smoke V65** e depois sobre o ícone de informação. Leia a descrição.
+2. Navegue com **Tab** até o menu de um card salvo. Pressione **Enter** para abrir, confira as opções disponíveis e feche com **Esc**.
+3. Clique em **Editar painel**, passe o mouse na pizza e confira os controles de edição. Saia com **Cancelar**.
+
+**Esperado** — a descrição do escalar aparece no hover. O botão do menu fica visível quando focado e abre por teclado. Os controles do modo de edição permanecem acessíveis.
+
+### DS65-05 — Cabeçalhos
+
+**Pré-requisito** — acesso ao dashboard salvo e ao Sample Database.
+
+1. Abra **Smoke Dashboard V65**. Confira o título do painel e o brasão na barra principal.
+2. Abra a exploração de Orders em `http://localhost:3002/auto/dashboard/table/2`. Confira o título e o ícone de raio do X-ray.
+3. Compare a área ao lado dos títulos nos dois cabeçalhos.
+
+**Esperado** — o logo do Governo de São Paulo fica oculto nos dois cabeçalhos, sem um espaço vazio no lugar da imagem. O brasão da barra principal permanece visível.
+
+### Validação técnica do lote 3 — 01/12/2026
+
+O smoke no Chromium usou o dashboard de teste salvo no H2, com consultas reais do Sample Database. Mediu o raio de 8 px, a sombra e a borda dos cards, verificou o padding de 8 px no painel e 14 px na pergunta e confirmou peso 600 no título. O texto ficou sem sombra em visualização e edição. A descrição do escalar apareceu em hover, o menu abriu com Tab e Enter e fechou com Esc. A edição abriu e foi cancelada. O logo do Governo de São Paulo ficou oculto nos cabeçalhos salvo e automático.
+
+O usuário confirmou os cinco cenários no smoke manual local em 01/12/2026. Ações, incorporação, subdiretório e o card de cabeçalho sem fundo ficam sem validação específica nesta rodada.
+
+### Retorno do lote 3
+
+Marque `OK`, `FALHOU` ou `NÃO EXERCITADO`. Se só testou um dos temas, o modo de visualização ou um dos cabeçalhos, informe no ID correspondente.
+
+```text
+DS65-01:
+DS65-02:
+DS65-03:
+DS65-04:
+DS65-05:
+```
