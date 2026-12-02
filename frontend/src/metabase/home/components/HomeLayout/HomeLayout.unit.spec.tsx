@@ -110,10 +110,12 @@ describe("HomeLayout", () => {
       });
     });
 
-    it("should show the lighthouse illustration by default", () => {
+    it("should hide the default lighthouse illustration on the SP home", () => {
       setup({ landingPageIllustration: "default" });
 
-      expect(screen.getByTestId("lighthouse-illustration")).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("lighthouse-illustration"),
+      ).not.toBeInTheDocument();
     });
 
     it("should not show an illustration when it is turned off", () => {

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { t } from "ttag";
 
-import { LighthouseIllustration } from "metabase/common/components/LighthouseIllustration";
 import { useHasTokenFeature } from "metabase/common/hooks";
 import visuallyHidden from "metabase/css/core/visually-hidden.module.css";
 import { getUser, getUserIsAdmin } from "metabase/current-user";
@@ -47,15 +46,13 @@ export const HomeLayout = ({ children }: HomeLayoutProps): ReactNode => {
         xl: "10rem 15rem 4rem",
       }}
       mih="100%"
-      bg="background_page-secondary"
+      bg="background-home"
     >
       <Title order={1} className={visuallyHidden.visuallyHidden}>
         {t`Home`}
       </Title>
       {landingPageIllustration &&
-        (landingPageIllustration.isDefault ? (
-          <LighthouseIllustration />
-        ) : (
+        (landingPageIllustration.isDefault ? null : (
           <Box
             data-testid="landing-page-illustration"
             pos="absolute"
@@ -83,14 +80,7 @@ export const HomeLayout = ({ children }: HomeLayoutProps): ReactNode => {
           </Button>
         </Tooltip>
       )}
-      <Box
-        pos="relative"
-        mt={{
-          base: "2.5rem",
-          md: "4rem",
-          lg: "6rem",
-        }}
-      >
+      <Box pos="relative" mt="0.5rem">
         {children}
       </Box>
       <CustomHomePageModal

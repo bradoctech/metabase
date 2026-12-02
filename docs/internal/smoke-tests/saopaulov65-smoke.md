@@ -94,3 +94,93 @@ SP65-03:
 SP65-04:
 SP65-05:
 ```
+
+## Lote 2 — Home
+
+Use a `saopaulov65` em `http://localhost:3002` com o H2 de teste. Os cartões exibidos dependem do perfil, do conteúdo disponível e da atividade recente. Registre qual seção apareceu e marque as demais como não exercitadas se elas estiverem indisponíveis.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| HM65-01 | Saudação, tema e largura da home | OK — confirmado pelo usuário em 01/12/2026 |
+| HM65-02 | Recentes, identificadores e navegação | OK — confirmado pelo usuário no reteste de 01/12/2026 |
+| HM65-03 | Populares, identificadores e navegação | OK — confirmado pelo usuário no reteste de 01/12/2026 |
+| HM65-04 | X-ray e abertura de exploração | OK — confirmado pelo usuário em 01/12/2026 |
+| HM65-05 | Títulos longos e tooltip por mouse e teclado | OK — confirmado pelo usuário no reteste de 01/12/2026 |
+
+### HM65-01 — Saudação, tema e largura da home
+
+**Pré-requisito** — sessão autenticada com a saudação habilitada.
+
+1. Abra a home padrão em desktop. Confira a saudação, o destaque do primeiro nome, o fundo e o começo da seção abaixo dela.
+2. Mude entre claro e escuro em **Configurações da conta → Perfil → Tema** e volte à home em cada tema.
+3. Reduza a janela para cerca de 390 px, recolha a sidebar se ela estiver aberta e observe como os cartões se reorganizam.
+
+**Esperado** — nome em negrito e saudação sem avatar Metabot. Textos permanecem legíveis nos dois temas. Os cartões quebram em linhas e cabem na janela. O card **Metabase tips** fica oculto na home SP.
+
+### HM65-02 — Recentes
+
+**Pré-requisito** — conta com acesso a uma pergunta e um dashboard salvos e com histórico recente. O instalador consegue chegar a Recentes após abrir os itens e voltar à home.
+
+1. Abra o dashboard e as perguntas na coleção de teste **Smoke Home V65**, fora de **Examples**. Recarregue **Início** e localize **Continue de onde parou (Pick up where you left off)**.
+2. Confira os cartões de uma pergunta ou um dashboard e, se disponível, de uma tabela recentemente visitada. Veja se o identificador superior corresponde à coleção, ao dashboard de origem ou ao banco, conforme o item.
+3. Clique em um cartão e confirme o destino.
+
+**Esperado** — cartões SP com ícone, título e identificador de origem quando distinto do título. O clique abre o item mostrado.
+
+### HM65-03 — Populares
+
+**Pré-requisito** — conta que exibe a seção de itens populares. Normalmente ela é disponibilizada a uma conta não instaladora com acesso a pergunta e dashboard, e atividade suficiente para o Metabase retornar itens populares.
+
+1. Abra a seção de itens populares e confira o tamanho e o alinhamento dos cartões.
+2. Compare o título, o ícone e o identificador de origem de dois itens.
+3. Clique em um deles e confira o destino.
+
+**Esperado** — cartões com o mesmo padrão de Recentes, links correspondentes aos itens e seção sem card de dicas.
+
+### HM65-04 — X-ray
+
+**Pré-requisito** — X-rays habilitados e Sample Database sincronizado. Use uma conta que caia nas sugestões de exploração, por exemplo sem acesso a uma pergunta e a um dashboard salvos ao mesmo tempo.
+
+1. Abra a home e localize a seção de explorações.
+2. Confira o raio vermelho, o identificador da tabela e a frase de exploração de um cartão. Se houver uma tabela com nome longo, observe o identificador em janela estreita.
+3. Clique no cartão e confira a tabela explorada.
+
+**Esperado** — a sugestão abre a exploração correspondente. O identificador permanece em uma linha e usa reticências se faltar espaço. Os cartões ficam alinhados.
+
+### HM65-05 — Títulos longos e tooltip
+
+**Pré-requisito** — Recentes ou Populares com uma pergunta ou dashboard cujo título tenha várias palavras e outro cujo título seja longo e sem espaços.
+
+1. Compare um cartão longo com os vizinhos. Repita com um título sem espaços, em desktop e em janela estreita.
+2. Passe o mouse sobre o cartão e leia o tooltip.
+3. Retire o mouse e use **Tab** até focar o cartão. Confira o tooltip e aperte **Enter**.
+
+**Esperado** — o título quebra dentro do cartão, usa reticências ao exceder quatro linhas e deixa o ícone e o identificador legíveis. O tooltip mostra o título completo pelo mouse e pelo foco. Enter abre o item.
+
+### Validação técnica do lote 2 — 01/12/2026
+
+No Chromium em localhost, a saudação com o primeiro nome em destaque e os cartões X-ray foram conferidos nos dois temas. O card de Orders abriu a exploração real do Sample Database. Recentes e Populares foram exercitados com respostas de atividade simuladas no navegador e destinos de tabelas reais. Nos dois estados, o título sem espaços ficou em quatro linhas e o tooltip completo apareceu por mouse e por Tab. A largura de 390 px permaneceu sem rolagem horizontal na home.
+
+### Retorno manual do lote 2 — 01/12/2026
+
+O usuário aprovou HM65-01 e HM65-04. HM65-02, HM65-03 e HM65-05 ficaram sem aceite porque a home permaneceu em X-ray e passou a ficar sem cartões quando o recurso foi desligado.
+
+A pergunta do teste foi salva dentro do dashboard de exemplo em **Examples**. O backend oficial exclui dashboards internos de `has_question_and_dashboard`. O indicador estava em `false`, mesmo com itens no histórico de Recentes e Populares. Desligar X-ray desabilita a seção de fallback. A escolha de Recentes ou Populares ainda exige conteúdo próprio elegível e os critérios de atividade e perfil previstos na v65.
+
+Foi criada a coleção **Smoke Home V65** no H2 isolado, com o dashboard de teste e duas perguntas de títulos longos, uma com espaços e outra sem espaços. O backend passou a retornar `has_question_and_dashboard: true` para o administrador de teste. O Chromium confirmou o dashboard e as duas perguntas em Recentes com histórico real, além do tooltip do título sem espaços. A v65 grava as visualizações em lotes de 20 segundos.
+
+No reteste, o usuário confirmou HM65-02 (Recentes), HM65-03 (Populares) e HM65-05 (títulos longos e tooltip) como OK. Os cinco cenários da home têm aceite manual local. O retorno de HM65-05 não discriminou em qual seção os títulos foram conferidos.
+
+Múltiplos esquemas no X-ray, truncagem do identificador com nome longo de tabela e uso em subdiretório continuam sem aceite específico.
+
+### Retorno do lote 2
+
+Marque `OK`, `FALHOU` ou `NÃO EXERCITADO`. Informe a seção usada no HM65-05 e qualquer cenário parcial.
+
+```text
+HM65-01:
+HM65-02:
+HM65-03:
+HM65-04:
+HM65-05:
+```

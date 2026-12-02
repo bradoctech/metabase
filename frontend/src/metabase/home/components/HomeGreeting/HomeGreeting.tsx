@@ -8,7 +8,7 @@ import animationStyles from "metabase/css/core/animation.module.css";
 import { getUser } from "metabase/current-user";
 import { useSelector } from "metabase/redux";
 import { useSetting } from "metabase/settings";
-import { Flex, Text, Tooltip } from "metabase/ui";
+import { Text, Tooltip } from "metabase/ui";
 
 import S from "./HomeGreeting.module.css";
 
@@ -16,27 +16,43 @@ export const HomeGreeting = (): JSX.Element | null => {
   const user = useSelector(getUser);
   const showGreeting = useSetting("show-metabot");
   const name = user?.first_name;
-  const message = useMemo(() => getMessage(name), [name]);
+  const message = useMemo(() => {
+    if (!name) {
+      return getMessage(undefined);
+    }
+
+    // Highlight the interpolation even if the name also occurs in the greeting.
+    const namePlaceholder = "\u0000";
+    const [beforeName, afterName] =
+      getMessage(namePlaceholder).split(namePlaceholder);
+    if (afterName === undefined) {
+      return beforeName;
+    }
+
+    return (
+      <>
+        {beforeName}
+        <span className={S.greetingName}>{name}</span>
+        {afterName}
+      </>
+    );
+  }, [name]);
 
   if (!showGreeting) {
     return null;
   }
 
   return (
-    <Flex align="center">
-      <MetabotGreeting />
-      <Text
-        component="span"
-        data-testid="greeting-message"
-        c="text-primary"
-        fw={700}
-        lh="1.5rem"
-        fz={{ base: "1.125rem", xl: "1.25rem" }}
-        ml="0.5rem"
-      >
-        {message}
-      </Text>
-    </Flex>
+    <Text
+      component="span"
+      data-testid="greeting-message"
+      c="text-primary"
+      fw={600}
+      lh="1.875rem"
+      fz={{ base: "1.25rem", xl: "1.5rem" }}
+    >
+      {message}
+    </Text>
   );
 };
 
