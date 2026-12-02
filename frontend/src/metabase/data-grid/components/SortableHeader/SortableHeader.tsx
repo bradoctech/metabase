@@ -19,6 +19,8 @@ export interface SortableHeaderProps<TData, TValue> {
   style?: React.CSSProperties;
   header: Header<TData, TValue>;
   onClick?: (e: React.MouseEvent<HTMLDivElement>, columnId: string) => void;
+  labelId?: string;
+  pinButton?: React.ReactNode;
 }
 
 // Unjustified type cast. FIXME
@@ -29,6 +31,8 @@ export const SortableHeader = memo(function SortableHeader<TData, TValue>({
   isColumnReorderingDisabled,
   style: styleProp,
   onClick,
+  labelId,
+  pinButton,
 }: SortableHeaderProps<TData, TValue>) {
   const canResize = header.column.columnDef.enableResizing;
   const headerClickTargetSelector =
@@ -111,7 +115,7 @@ export const SortableHeader = memo(function SortableHeader<TData, TValue>({
       onMouseDown={handleDragStart}
       onMouseUp={handleDragEnd}
     >
-      <div className={S.headerContent} {...nodeAttributes}>
+      <div id={labelId} className={S.headerContent} {...nodeAttributes}>
         {children}
       </div>
       {canResize ? (
@@ -123,6 +127,7 @@ export const SortableHeader = memo(function SortableHeader<TData, TValue>({
           onMouseOver={(e) => e.stopPropagation()}
         />
       ) : null}
+      {pinButton}
     </div>
   );
 }) as <TData, TValue>(

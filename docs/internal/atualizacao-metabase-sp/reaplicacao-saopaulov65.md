@@ -38,3 +38,11 @@ Os cabeçalhos salvo e automático recuperam a referência ao logo do Governo de
 No Jest, passaram 27 suítes e 271 testes de cards, cabeçalhos, menus, edição, X-ray e geometria da legenda. Oxlint, Stylelint, formatação e `git diff --check` passaram.
 
 O dashboard **Smoke Dashboard V65** contém uma pizza, um escalar com descrição e um texto sem fundo no H2 isolado. Os cinco cenários (DS65-01 a DS65-05) receberam aceite manual local em 01/12/2026. [Smoke dos dashboards](../smoke-tests/saopaulov65-smoke.md#lote-3--dashboards)
+
+## Lote 4 — Tabelas
+
+O DataGrid recupera o congelamento de colunas por sessão, o destaque sincronizado de linha ao passar o mouse e a marcação por clique. O cálculo oficial de largura mantém o limite de 90% para colunas fixadas e inclui as colunas auxiliares. O rodapé volta a 50 px. As duas ações de congelamento são traduzidas em pt-BR. Na v65, o cabeçalho recebe seu nome acessível a partir do conteúdo da coluna e o botão de congelamento expõe seu próprio nome e estado. Isso preserva a identificação do cabeçalho nos testes de ordenação da tabela em dashboard.
+
+No Jest, passaram 10 suítes e 93 testes de DataGrid, visualização de tabela e exploração de registros. Oxlint, Stylelint, formatação e `git diff --check` passaram. O script `mise exec -- ./bin/i18n/build-translation-resources` regenerou os catálogos locais, incluindo as duas traduções.
+
+Foram criadas duas perguntas de Orders e o dashboard **Smoke Tabelas V65** no H2 isolado. Os cinco cenários (DG65-01 a DG65-05) receberam aceite manual local em 01/12/2026, incluindo a exploração de registros e a tabela no dashboard. [Smoke de tabelas](../smoke-tests/saopaulov65-smoke.md#lote-4--tabelas)

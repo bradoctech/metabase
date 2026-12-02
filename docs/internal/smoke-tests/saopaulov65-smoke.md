@@ -264,3 +264,83 @@ DS65-03:
 DS65-04:
 DS65-05:
 ```
+
+## Lote 4 — Tabelas
+
+Use o administrador de teste em `http://localhost:3002`. Os dados vêm da tabela Orders do Sample Database. No H2 local, abra a [pergunta em tabela](http://localhost:3002/question/45), a [pergunta agregada](http://localhost:3002/question/46) e o [dashboard de tabelas](http://localhost:3002/dashboard/4), todos na coleção **Smoke Home V65**.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| DG65-01 | Congelar, rolar e descongelar colunas | OK — confirmado pelo usuário em 01/12/2026 |
+| DG65-02 | Hover e marcação por clique | OK — confirmado pelo usuário em 01/12/2026 |
+| DG65-03 | Teclado, reordenação, redimensionamento e cópia | OK — confirmado pelo usuário em 01/12/2026 |
+| DG65-04 | Tabela de registros de um resultado agregado | OK — confirmado pelo usuário em 01/12/2026 |
+| DG65-05 | Tabela em dashboard e paginação | OK — confirmado pelo usuário em 01/12/2026 |
+
+### DG65-01 — Congelamento na pergunta
+
+**Pré-requisito** — pergunta **Pedidos em tabela — Smoke V65** aberta, com rolagem horizontal e espaço para fixar três colunas de dados.
+
+1. Se a tabela couber inteira, reduza a largura da janela ou aumente a largura de uma coluna no fim da tabela. Passe o mouse sobre o terceiro cabeçalho de dados e clique em **Congelar até esta coluna**.
+2. Role a tabela horizontalmente. Observe as três primeiras colunas e os cabeçalhos das demais.
+3. Clique em **Descongelar colunas** num cabeçalho fixado e role novamente.
+
+**Esperado** — as três primeiras colunas de dados ficam à esquerda enquanto as outras rolam. O botão tem nome próprio e mantém o nome do cabeçalho acessível. Ao descongelar, as colunas de dados voltam a rolar. O menu do cabeçalho continua disponível ao clicar no título da coluna.
+
+### DG65-02 — Destaque de linha
+
+**Pré-requisito** — pelo menos uma coluna de dados congelada na mesma pergunta.
+
+1. Passe o mouse por uma linha, cruzando a parte fixa e a parte rolável. Mova o cursor para fora da tabela.
+2. Clique em uma célula. Se aparecer um menu, feche com **Esc**. Mova o cursor para fora e observe a linha.
+3. Clique na mesma linha do outro lado da tabela. Depois, clique em outra linha.
+
+**Esperado** — o hover cobre a linha inteira e some quando o cursor sai. O clique mantém a marcação após o hover, um segundo clique na mesma linha a remove e clicar em outra linha a destaca. Os menus e ações da célula seguem disponíveis.
+
+### DG65-03 — Teclado e operações de coluna
+
+**Pré-requisito** — pergunta **Pedidos em tabela — Smoke V65**, no navegador desktop.
+
+1. Use **Tab** até focar o botão **Congelar até esta coluna** e acione-o com **Enter**. Volte ao botão **Descongelar colunas** e acione-o com **Espaço**.
+2. Arraste um cabeçalho de dados para outra posição, redimensione uma coluna e congele até a coluna que mudou de posição.
+3. Selecione células e use **Ctrl+C** (ou **Cmd+C** no macOS). Cole em um editor de texto para conferir o conteúdo.
+
+**Esperado** — o botão fica visível com foco e alterna o congelamento pelo teclado. A ordem apresentada define quais colunas são fixadas. Redimensionamento, seleção e cópia continuam funcionando.
+
+### DG65-04 — Ver registros
+
+**Pré-requisito** — pergunta agregada **Pedidos por quantidade — Smoke V65** aberta.
+
+1. Clique em um valor da coluna de contagem e selecione **Olhe estes(as) registros** (em inglês, **See these Orders**).
+2. Na tabela de registros aberta, congele até a segunda coluna de dados.
+3. Passe o mouse por uma linha entre a área fixa e a rolável. Descongele as colunas.
+
+**Esperado** — a tabela abre com os registros do valor escolhido. Congelamento, descongelamento e hover de linha funcionam nessa tabela.
+
+### DG65-05 — Tabela no dashboard
+
+**Pré-requisito** — dashboard **Smoke Tabelas V65** aberto, com dados no card da tabela e **Paginar resultados** ativo.
+
+1. Congele até a segunda coluna. Avance e volte uma página pelos controles do rodapé.
+2. Reduza a largura da janela e confira a rolagem da tabela. Se as colunas fixadas excederem o limite de 90% da largura do grid, confira se ainda é possível descongelar.
+3. Alterne os temas claro e escuro pelo menu do perfil e confira a legibilidade dos valores e controles.
+
+**Esperado** — os controles da paginação ficam inteiros e operáveis no rodapé de 50 px. A tabela respeita o limite de largura das colunas fixadas e mantém os dados e controles legíveis nos dois temas.
+
+### Validação técnica do lote 4 — 01/12/2026
+
+No Chromium com dados reais de Orders, o teste confirmou o congelamento de três colunas durante a rolagem horizontal, o hover e a marcação por clique nas partes fixa e rolável, e os botões de congelamento e descongelamento acionados por teclado. O congelamento também funcionou na exploração dos registros da pergunta agregada. No dashboard, com **Paginar resultados** ativo, o rodapé mediu 50 px e os controles avançaram e voltaram a faixa de linhas exibida.
+
+O usuário confirmou os cinco cenários no smoke manual local em 01/12/2026. Toque e uso em incorporação ficam sem validação específica neste lote.
+
+### Retorno do lote 4
+
+Marque `OK`, `FALHOU` ou `NÃO EXERCITADO` por ID. Indique se alguma etapa ficou sem teste.
+
+```text
+DG65-01:
+DG65-02:
+DG65-03:
+DG65-04:
+DG65-05:
+```
