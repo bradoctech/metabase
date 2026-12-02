@@ -66,6 +66,10 @@
 ;;;; TYPE INFERENCE
 ;;;;
 
+(defn- unknown-base-type?
+  [column]
+  (contains? #{nil :type/*} ((some-fn :base-type :base_type) column)))
+
 (mu/defn base-type-inferer :- ::qp.schema/rf
   "Native queries don't have the type information from the original `Field` objects used in the query. If the driver
   returned a base type more specific than :type/*, use that; otherwise look at the sample of rows and infer the base
@@ -109,7 +113,12 @@
                   ;; For native queries where this correction is needed, the number and position of the columns and
                   ;; the base-types should match. (#64124)
                   (= (count result-data-cols) (count base-types)))
-             (assoc-in [:data :cols] (mapv enrich-with-inferred-type result-data-cols base-types))))))))
+             (assoc-in [:data :cols]
+                       (mapv (fn [column original-column base-type]
+                               (if (unknown-base-type? original-column)
+                                 (enrich-with-inferred-type column base-type)
+                                 column))
+                             result-data-cols (:cols metadata) base-types))))))))
 
 (mu/defn- add-column-info-with-type-inference :- ::qp.schema/rf
   [query            :- ::lib.schema/query
@@ -128,11 +137,7 @@
    {initial-cols :cols, :as _initial-metadata} :- ::metadata]
   (and (= (:lib/type (lib/query-stage query 0)) :mbql.stage/native)
        (or (empty? initial-cols)
-           (every? (fn [col]
-                     (let [base-type ((some-fn :base-type :base_type) col)]
-                       (or (nil? base-type)
-                           (= base-type :type/*))))
-                   initial-cols))))
+           (some unknown-base-type? initial-cols))))
 
 (mu/defn add-column-info :- ::qp.schema/rff
   "Middleware for adding type information about the columns in the query results (the `:cols` key)."

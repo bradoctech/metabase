@@ -344,3 +344,192 @@ DG65-03:
 DG65-04:
 DG65-05:
 ```
+
+## Lote 5 — Filtros em cascata no editor de perguntas
+
+Depois de iniciar o backend e o frontend na `saopaulov65`, abra **Nova → Pergunta** e selecione **People** no Sample Database. Use o editor em modo notebook, no bloco **Filtrar** do mesmo estágio. Os exemplos abaixo usam os campos **State**, **City** e **Address**, que podem estar traduzidos na interface. Para conferir as requisições, abra **DevTools → Network**, selecione **Fetch/XHR** e limpe o log antes da ação de cada cenário. Na aba **Payload**, `field_id` identifica o campo do filtro irmão. O ID na URL identifica o campo cujas opções estão sendo abertas.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| FC65-01 | Abrir valores sem filtros irmãos | OK — confirmado pelo usuário em 02/12/2026 |
+| FC65-02 | Aplicar State e abrir City | OK — confirmado pelo usuário em 02/12/2026 |
+| FC65-03 | Trocar e remover o filtro State | OK — confirmado pelo usuário em 02/12/2026 |
+| FC65-04 | Trocar City por Address ao editar | OK — confirmado pelo usuário em 02/12/2026 |
+| FC65-05 | Pesquisar e limpar a busca com filtro irmão | OK — confirmado pelo usuário em 02/12/2026 |
+
+### FC65-01 — Seletor sem filtro irmão
+
+**Pré-requisito** — pergunta nova de People, sem filtros.
+
+1. Adicione um filtro por **City** e abra o seletor de valores com o operador **É**.
+2. Confira a lista. Se a interface exigir texto para buscar, digite algumas letras de uma cidade conhecida.
+3. Confira o Network e feche o editor do filtro sem aplicar.
+
+**Esperado** — a lista ou a busca retorna opções normalmente. A consulta de valores usa o GET oficial de valores ou de busca, conforme a configuração de City. Pode vir do cache. Nenhum POST `/filtered-values` é necessário.
+
+### FC65-02 — State restringe City
+
+**Pré-requisito** — pergunta de People sem filtro de City aplicado.
+
+1. No bloco **Filtrar**, aplique **State é CO**.
+2. Adicione **City é** no mesmo bloco e abra os valores. Se a busca exigir texto, procure por `Aguilar`.
+3. Confira o POST `/api/field/<id-de-city>/filtered-values` no Network. Abra **Payload** e **Preview**.
+
+**Esperado** — as opções correspondem a cidades de Colorado. O POST retorna HTTP 200 e envia a igualdade de State com valor `CO` em `constraints`. O retorno inclui `field_id`, `values` e `has_more_values`.
+
+### FC65-03 — Trocar e remover State
+
+**Pré-requisito** — pergunta com **State é CO** e sem filtro de City salvo.
+
+1. Feche o seletor de City e troque **State** para **CA**.
+2. Abra City novamente. Procure por `Chico`, que está entre as cidades de CA no Sample Database, e confira o valor de State no POST.
+3. Feche o seletor, remova **State** e reabra City.
+
+**Esperado** — o seletor acompanha a mudança para CA. Depois de excluir o último filtro irmão, City volta às opções gerais via GET oficial ou cache. Nenhum novo POST de cascata é necessário nessa última abertura.
+
+### FC65-04 — Editar City e trocar a coluna
+
+**Pré-requisito** — pergunta com **State é CO** e **City é Aguilar**, ou outra cidade oferecida para CO.
+
+1. Edite o filtro de **City**. No Network, confira que a própria City fica fora de `constraints`.
+2. Dentro do editor desse filtro, use a seta **Voltar** para escolher **Address** como nova coluna. Mantenha **State**.
+3. Escolha o operador **É** e, se necessário, digite `a`. Confira o POST para Address em **Payload**.
+
+**Esperado** — tanto ao editar City quanto ao trocar para Address, as opções usam State = CO como contexto. O valor antigo de City fica fora das restrições de Address. O autocomplete deve exibir endereços compatíveis com o texto digitado.
+
+### FC65-05 — Pesquisar e limpar
+
+**Pré-requisito** — pergunta com **State é CO** e um filtro **Address é** aberto em modo de busca. Se Address estiver configurado como lista, use outro campo textual de People com busca no banco.
+
+1. Digite parte de um valor, como `a` em Address, e aguarde as sugestões.
+2. Confira que o POST de busca envia `query`, `limit` e a restrição de State. Escolha uma sugestão e confira se ela fica selecionada.
+3. Limpe o texto da busca. Se a escolha já tiver limpado o texto, digite novamente e apague. Confirme o filtro e rode a pergunta.
+
+**Esperado** — as sugestões respeitam o texto e State = CO, o valor pode ser selecionado e limpar o texto encerra a busca digitada. A pergunta executa com o filtro aplicado.
+
+### Validação técnica do lote 5 — 02/12/2026
+
+O Jest passou em 22 suítes e 426 testes. A rodada final dos pickers e do helper passou em 3 suítes e 97 testes, incluídos na cobertura da rodada ampliada. Os três testes HTTP da rota nova passaram em H2 com 16 asserções. Cobriram listagem na mesma tabela e por chave estrangeira, busca, restrições ausentes ou nulas, busca vazia ou só com espaços e negação de acesso sem permissão de consulta do campo.
+
+Os serviços de desenvolvimento ficaram desligados durante a validação automatizada. A checagem global de tipos foi interrompida com cerca de 128 MB de RAM disponível e segue pendente.
+
+O usuário confirmou os cinco cenários no smoke manual local em 02/12/2026. O retorno por ID veio sem detalhes da inspeção no Network.
+
+### Retorno do lote 5
+
+Marque `OK`, `FALHOU` ou `NÃO EXERCITADO` por ID. Informe o campo usado se substituiu um exemplo e diga se conferiu o Network. Múltiplos filtros irmãos com seleção múltipla, o drill **Filtrar por esta coluna**, filtros numéricos ou FK em ambiente real e incorporação ficam sem aceite manual nesta rodada.
+
+```text
+FC65-01:
+FC65-02:
+FC65-03:
+FC65-04:
+FC65-05:
+```
+
+## Lote 6 — Valores nulos em tabelas e indicadores
+
+Use **Nova → Consulta SQL** no Sample Database (SQLite). As consultas a seguir são somente leitura. No DevTools, confira `data.rows` e `data.cols` na resposta da consulta em **Network → Fetch/XHR** quando precisar distinguir um zero real de um nulo exibido como zero.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| NU65-01 | Nulo numérico e textual lado a lado na tabela | OK — confirmado pelo usuário em 02/12/2026, com captura da tabela |
+| NU65-02 | Cópia de célula e exportação com nulos | OK — confirmado pelo usuário em 02/12/2026, incluindo o CSV |
+| NU65-03 | Número com uma linha nula e com zero linhas | OK — confirmado pelo usuário em 02/12/2026 |
+| NU65-04 | Número com SUM nulo e comparação com COUNT zero | OK — confirmado pelo usuário em 02/12/2026 |
+| NU65-05 | Tendência com nulo no ponto atual e no anterior | OK — confirmado pelo usuário em 02/12/2026 |
+
+### NU65-01 — Nulos lado a lado na tabela
+
+**Pré-requisito** — consulta SQL aberta no Sample Database, com visualização **Tabela**.
+
+```sql
+SELECT CAST(NULL AS DOUBLE PRECISION) AS valor, CAST(NULL AS VARCHAR) AS rotulo
+UNION ALL
+SELECT 12.5, 'Controle';
+```
+
+1. Execute a consulta e compare as duas células da primeira linha.
+2. Confira a segunda linha. No Network, compare `data.rows` e os tipos em `data.cols`.
+
+**Esperado** — a primeira linha mostra **0** em `valor` e vazio em `rotulo`. A segunda conserva 12,5 e Controle. A API conserva `[null, null]` na primeira linha, com metadados numérico e textual, respectivamente.
+
+### NU65-02 — Cópia e exportação
+
+**Pré-requisito** — resultado em tabela de NU65-01.
+
+1. Selecione a célula numérica nula, copie com **Ctrl+C** ou **Cmd+C** e cole em um editor de texto.
+2. Repita com a célula que mostra 12,5.
+3. Se o menu de exportação estiver disponível, baixe CSV e confira a primeira linha de dados.
+
+**Esperado** — na cópia formatada, a célula nula fica vazia, mesmo com o zero visível na tabela. O cabeçalho pode vir junto. A célula preenchida mantém o valor e o CSV mantém os nulos como campos vazios.
+
+### NU65-03 — Uma linha nula e nenhuma linha
+
+**Pré-requisito** — consulta SQL no Sample Database, com visualização **Número**.
+
+```sql
+SELECT p.price AS valor
+FROM (SELECT 1) AS x
+LEFT JOIN products AS p ON 1 = 0;
+```
+
+1. Execute e confirme que a API traz uma linha `[null]`.
+2. Confira o card **Número**. Em seguida, acrescente `WHERE 1 = 0` antes do ponto e vírgula e execute de novo.
+3. Compare a tela e confira que a segunda execução retorna `data.rows: []`.
+
+**Esperado** — uma linha numérica nula aparece como **0**. A consulta sem linhas exibe **Sem resultados**.
+
+### NU65-04 — SUM nulo e zero real
+
+**Pré-requisito** — consulta SQL no Sample Database, com acesso às visualizações **Número** e **Tabela**.
+
+1. Execute `SELECT SUM(price) AS valor FROM products WHERE 1 = 0;` e compare o **Número**, a **Tabela** e a API.
+2. Execute a consulta abaixo e repita a comparação. Ela agrega duas linhas com valores nulos.
+3. Execute `SELECT COUNT(*) AS valor FROM products WHERE 1 = 0;` e compare com o primeiro resultado.
+
+```sql
+WITH dados AS (
+  SELECT p.price AS valor
+  FROM (SELECT 1 UNION ALL SELECT 2) AS x
+  LEFT JOIN products AS p ON 1 = 0
+)
+SELECT SUM(valor) AS valor FROM dados;
+```
+
+**Esperado** — os dois SUMs devolvem `[[null]]`. O Número mostra **0** e a Tabela preserva a célula vazia quando o metadado é de tipo desconhecido. O COUNT devolve zero na API e também mostra **0** no Número.
+
+### NU65-05 — Tendência e comparação com o valor anterior
+
+**Pré-requisito** — consulta SQL no Sample Database, com as colunas `mes` e `valor` e visualização **Tendência**.
+
+```sql
+SELECT created_at AS mes, CASE WHEN id = 1508 THEN NULL ELSE total END AS valor
+FROM orders
+WHERE id IN (8685, 1508)
+ORDER BY created_at;
+```
+
+1. Execute a consulta. Em **Tendência**, use `valor` como métrica, `mes` como data e **Valor anterior** como comparação.
+2. Troque somente `id = 1508` no `CASE` por `id = 8685`. Execute novamente e compare.
+3. Se possível, confira na API qual dos dois pontos veio com `null` em cada execução.
+
+**Esperado** — com o ponto mais recente nulo, o indicador mostra **0** e **−100%** em relação ao anterior positivo. Com o ponto anterior nulo, o valor atual continua positivo e a comparação exibe **+∞%**. A API conserva o nulo correspondente.
+
+### Validação técnica do lote 6 — 02/12/2026
+
+Passaram 570 testes em 27 suítes Jest. No reteste do Número, passaram 30 testes, incluindo o clique que entrega o nulo original com zero visível. Os seis testes Clojure do driver SQLite e da inferência de metadados passaram com 29 asserções. As consultas deste roteiro foram conferidas diretamente no arquivo SQLite de exemplo em modo somente leitura.
+
+O usuário confirmou os cinco cenários no smoke manual local em 02/12/2026. A captura de NU65-01 mostra 0 na célula numérica nula, a célula textual vazia e a linha de controle com 12,5 e Controle. O usuário confirmou também a exportação CSV em NU65-02.
+
+### Retorno do lote 6
+
+Marque `OK`, `FALHOU` ou `NÃO EXERCITADO` por ID. Informe os subcenários conferidos quando o teste for parcial. Dashboard com filtros, recarga com usuário comum, KPIs e drivers do banco real seguem sem validação específica nesta rodada.
+
+```text
+NU65-01:
+NU65-02:
+NU65-03:
+NU65-04:
+NU65-05:
+```

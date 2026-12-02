@@ -46,3 +46,29 @@ O DataGrid recupera o congelamento de colunas por sessão, o destaque sincroniza
 No Jest, passaram 10 suítes e 93 testes de DataGrid, visualização de tabela e exploração de registros. Oxlint, Stylelint, formatação e `git diff --check` passaram. O script `mise exec -- ./bin/i18n/build-translation-resources` regenerou os catálogos locais, incluindo as duas traduções.
 
 Foram criadas duas perguntas de Orders e o dashboard **Smoke Tabelas V65** no H2 isolado. Os cinco cenários (DG65-01 a DG65-05) receberam aceite manual local em 01/12/2026, incluindo a exploração de registros e a tabela no dashboard. [Smoke de tabelas](../smoke-tests/saopaulov65-smoke.md#lote-4--tabelas)
+
+## Lote 5 — Filtros em cascata no editor de perguntas
+
+O seletor reaplica a cascata entre filtros irmãos do mesmo estágio para operadores suportados de texto, número e booleano com valores. Ao editar um filtro ou trocar sua coluna, o editor retira esse filtro do contexto e conserva os demais. As sugestões exibidas correspondem às restrições e ao texto da busca atuais.
+
+Com filtros irmãos elegíveis, o frontend usa `POST /api/field/:id/filtered-values`. A rota verifica a permissão de consulta do campo alvo e usa a implementação de filtros vinculados da v65 para listar ou pesquisar valores. Uma busca composta só por espaços usa a listagem. Os GETs existentes continuam atendendo o seletor quando não há restrições. A cascata desta leva atua no editor de perguntas e nos seletores de coluna que o reutilizam. Os filtros vinculados de dashboard conservam a configuração própria.
+
+A conversão cobre filtros com valores e deixa de fora datas, coordenadas, condições de nulo e expressões compostas. Relações entre tabelas dependem das FKs presentes nos metadados. [Smoke de filtros em cascata](../smoke-tests/saopaulov65-smoke.md#lote-5--filtros-em-cascata-no-editor-de-perguntas)
+
+Passaram 22 suítes e 426 testes Jest, incluindo os pickers e a extração das restrições. O reteste focado passou em 3 suítes e 97 testes. O runner Clojure executou os três testes HTTP em H2 em memória e porta efêmera, com 16 asserções e sem falhas. Oxlint, Oxfmt, cljfmt e `git diff --check` passaram.
+
+A checagem global de tipos foi interrompida por pressão de memória antes de produzir um resultado. As portas do frontend e do backend ficaram livres para o smoke manual.
+
+O usuário confirmou o aceite manual local em 02/12/2026 para FC65-01 a FC65-05, incluindo troca da coluna durante a edição e limpeza da busca. Os cenários adicionais de homologação continuam registrados no roteiro.
+
+## Lote 6 — Valores nulos em tabelas e indicadores
+
+A Tabela mostra zero quando a linha existe e a coluna é numérica. Uma célula textual nula ou com tipo desconhecido permanece vazia. A cópia formatada usa o valor original. A visualização Número também mostra zero para uma linha nula de tipo desconhecido, como nos dois exemplos de SUM aceitos na v64, e exibe **Sem resultados** quando a consulta volta sem linhas. O clique no Número mantém o valor original.
+
+A Tendência usa zero para pontos nulos da métrica numérica em sua série de cálculo e preserva a ausência de pontos. Reconstruir a série de cálculo sem alterar a série recebida mantém os nulos nas respostas da API. A seletividade por tipo e por visualização preserva a regra das colunas textuais e booleanas.
+
+No SQLite, metadados de expressões nulas reportadas pelo JDBC como `NUMERIC` genérico sem tabela de origem podem ser inferidos pelas linhas seguintes. A anotação de consultas nativas preenche somente colunas cujo tipo está ausente ou é desconhecido e conserva os metadados das colunas já tipadas. A adaptação também preserva o dimensionamento de texto introduzido pela v65 no Número.
+
+O usuário confirmou o aceite manual local em 02/12/2026 para NU65-01 a NU65-05, incluindo a exportação CSV. Dashboard com filtros, recarga com usuário comum, KPIs e drivers do banco real seguem sem validação específica. [Smoke de nulos](../smoke-tests/saopaulov65-smoke.md#lote-6--valores-nulos-em-tabelas-e-indicadores)
+
+Passaram 27 suítes e 570 testes Jest. O reteste do Número passou com 30 testes, incluindo preservação do valor nulo no evento de clique. O runner Clojure passou em seis testes do driver e da anotação, com 29 asserções. Oxlint, Oxfmt, cljfmt e `git diff --check` passaram.

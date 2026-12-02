@@ -49,6 +49,7 @@ import { getScrollBarSize } from "metabase/utils/dom";
 import { normalizeNewLines } from "metabase/utils/formatting";
 import { memoize } from "metabase/utils/memoize";
 import { formatValue } from "metabase/value-formatting";
+import { normalizeNumericNull } from "metabase/visualizations/lib/numeric-null";
 import { createPlainCellFormatter } from "metabase/visualizations/lib/plain-cell-formatter";
 import type {
   ClickActionsMode,
@@ -290,7 +291,7 @@ export const TableInteractiveInner = forwardRef(function TableInteractiveInner(
         (untranslatedValue, rowIndex) => {
           const clicked = getCellClickedObject(columnIndex, rowIndex);
 
-          const value = tc(untranslatedValue);
+          const value = tc(normalizeNumericNull(untranslatedValue, col));
 
           const formattedValue = formatValue(value, {
             ...columnSettings,

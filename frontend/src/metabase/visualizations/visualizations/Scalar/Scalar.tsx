@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { t } from "ttag";
 import _ from "underscore";
 
 import DashboardS from "metabase/css/dashboard.module.css";
@@ -13,6 +14,7 @@ import { ScalarLabel } from "metabase/visualizations/components/ScalarValue/Scal
 import { ScalarValue } from "metabase/visualizations/components/ScalarValue/ScalarValue";
 import { getScalarValueFontSize } from "metabase/visualizations/components/ScalarValue/sizing";
 import { TransformedVisualization } from "metabase/visualizations/components/TransformedVisualization";
+import { normalizeScalarNull } from "metabase/visualizations/lib/numeric-null";
 import {
   compactifyValue,
   getColor,
@@ -94,8 +96,10 @@ function ScalarComponent(
     0,
     cols.findIndex((col) => col.name === settings["scalar.field"]),
   );
-  const value = rows[0] && rows[0][columnIndex];
   const column = cols[columnIndex];
+  const rawValue = rows[0]?.[columnIndex];
+  const hasNoRows = rows.length === 0;
+  const value = hasNoRows ? null : normalizeScalarNull(rawValue, column);
 
   const formatOptions = {
     ...legacyScalarSettingsToFormatOptions(settings),
@@ -110,12 +114,9 @@ function ScalarComponent(
   const color = getColor(value, segments);
   const tooltipContent = getTooltipContent(segments);
 
-  const { displayValue, fullScalarValue } = compactifyValue(
-    value,
-    availableWidth,
-    tier.valueFontSize,
-    formatOptions,
-  );
+  const { displayValue, fullScalarValue } = hasNoRows
+    ? { displayValue: t`No results`, fullScalarValue: t`No results` }
+    : compactifyValue(value, availableWidth, tier.valueFontSize, formatOptions);
   const fontSize = isString(column)
     ? getScalarValueFontSize(displayValue, availableWidth, tier.valueFontSize)
     : tier.valueFontSize;
@@ -129,7 +130,7 @@ function ScalarComponent(
     }
 
     const clickData = {
-      value,
+      value: rawValue,
       column,
       data: rows[0]?.map((value, index) => ({ value, col: cols[index] })),
       settings,
