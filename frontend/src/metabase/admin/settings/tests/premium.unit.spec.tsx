@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 
 import {
   setup as baseSetup,
@@ -57,7 +58,10 @@ describe("Admin Settings Routing - Enterprise with all features", () => {
     );
   });
 
+  afterEach(() => jest.restoreAllMocks());
+
   it("should show an upsell on the cloud route without hosting", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     await setup({
       initialRoute: "/cloud",
       features: { hosting: false },

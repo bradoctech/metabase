@@ -9,6 +9,7 @@ import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockGroup,
   createMockSettings,
@@ -61,6 +62,7 @@ function setup({
 
 describe("EmbeddingHubAuthenticationPage", () => {
   it("upsells instead of showing the JWT form when SSO is not licensed", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setup({ hasSsoJwt: false });
 
     expect(

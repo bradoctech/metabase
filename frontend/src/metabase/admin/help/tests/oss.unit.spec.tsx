@@ -1,11 +1,15 @@
 import fetchMock from "fetch-mock";
 
 import { screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 
 import { VERSION_TAG, setup } from "./setup";
 
 describe("Help (OSS)", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("links `Get help` to the free help page with the instance version and no diagnostic info", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showExternalHelpLinks", true);
     setup();
 
     const link = await screen.findByRole("link", { name: /Get help/ });
@@ -19,7 +23,7 @@ describe("Help (OSS)", () => {
     setup({ tokenFeatures: { "support-users": true } });
 
     expect(
-      await screen.findByRole("link", { name: /Get help/ }),
+      await screen.findByRole("heading", { name: "Diagnostic info" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Helping hand" }),

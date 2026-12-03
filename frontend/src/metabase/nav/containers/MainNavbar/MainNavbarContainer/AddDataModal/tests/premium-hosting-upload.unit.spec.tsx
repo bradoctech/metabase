@@ -1,13 +1,17 @@
 import userEvent from "@testing-library/user-event";
 
 import { screen, within } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { mockStorageCloudAddOn } from "metabase-types/api/mocks/add-ons";
 
 import { setup, setupHostedInstance, setupProUpload } from "./setup";
 
 describe("Add data modal (Starter: hosted instance without the attached DWH)", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   describe("Google Sheets", () => {
     it("should render a storage upsell for an admin when the add-on is not purchasable in-app", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setupHostedInstance({ isAdmin: true });
       await assertSheetsOpened({
         hasStorage: false,
@@ -31,6 +35,7 @@ describe("Add data modal (Starter: hosted instance without the attached DWH)", (
     });
 
     it("should offer the purchasable storage add-on to an admin through the upsell button", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setupHostedInstance({
         isAdmin: true,
         addOns: [mockStorageCloudAddOn],

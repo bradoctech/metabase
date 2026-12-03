@@ -10,6 +10,7 @@ import {
 import { createMockSettingsState } from "__support__/state";
 import { renderWithProviders, screen, waitFor, within } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { AIToolKey, type MetabotGroupPermission } from "metabase-types/api";
 import { createMockGroup } from "metabase-types/api/mocks";
 import { createMockMetabotGroupPermissions } from "metabase-types/api/mocks/metabot";
@@ -495,7 +496,10 @@ describe("AiFeatureAccessPage", () => {
 });
 
 describe("AiFeatureAccessUpsellPage", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("renders the upsell instead of the table", () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     renderWithProviders(<AiFeatureAccessUpsellPage />);
 
     expect(

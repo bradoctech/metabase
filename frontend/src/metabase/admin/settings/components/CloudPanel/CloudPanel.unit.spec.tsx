@@ -8,6 +8,7 @@ import {
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen, waitFor, within } from "__support__/ui";
 import { getPlan, getSettings } from "metabase/settings";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import type { CloudMigration } from "metabase-types/api/cloud-migration";
 import { createMockSettings, createMockUser } from "metabase-types/api/mocks";
 
@@ -40,11 +41,14 @@ const setup = () => {
 
 describe("CloudPanel", () => {
   beforeEach(() => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setupPropertiesEndpoints(createMockSettings());
     fetchMock.post(`path:/api/cloud-migration`, INIT_RESPONSE);
     fetchMock.put(`path:/api/cloud-migration/cancel`, 200);
     setupBugReportingDetailsEndpoint({ "run-mode": "prod" });
   });
+
+  afterEach(() => jest.restoreAllMocks());
 
   it("should be able to successfully go through migration flow", async () => {
     const migrationProgressResponses = [

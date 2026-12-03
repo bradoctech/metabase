@@ -18,6 +18,7 @@ import { createMockState } from "__support__/state";
 import { renderWithProviders, screen, within } from "__support__/ui";
 import type { SetupGuideChecklist } from "metabase/embedding/setup-guide/api/setup-guide";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockSettings,
   createMockTokenFeatures,
@@ -157,6 +158,24 @@ const UNLICENSED_STEP_ORDER = [
 ];
 
 describe("EmbeddingHubGetStartedPage", () => {
+  beforeEach(() => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showExternalHelpLinks", true);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it("keeps the embed setup steps visible when SP hides commercial steps and external help", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", false);
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showExternalHelpLinks", false);
+    setup();
+
+    expect(await screen.findByText("Get embed snippet")).toBeVisible();
+    expect(screen.queryByText(SSO_CARD)).not.toBeInTheDocument();
+    expect(screen.queryByText("Fine-tune your embed")).not.toBeInTheDocument();
+    expect(screen.queryByText("Useful links")).not.toBeInTheDocument();
+  });
+
   it("promotes AI into the first section and locks the Fine-tune steps", async () => {
     setup();
 

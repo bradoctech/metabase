@@ -10,6 +10,7 @@ import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockSettings,
   createMockTokenFeatures,
@@ -63,6 +64,7 @@ function setup({
 
 describe("EmbeddingHubAppearancePage", () => {
   it("upsells and shows neither section below the paywall", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setup({ hasSimpleEmbedding: false });
 
     expect(await screen.findByText("Create custom themes")).toBeVisible();

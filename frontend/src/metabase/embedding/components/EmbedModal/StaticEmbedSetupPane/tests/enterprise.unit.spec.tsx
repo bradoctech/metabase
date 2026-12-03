@@ -1,8 +1,11 @@
 import { getBrokenUpTextMatcher, screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 
 import { setup } from "./setup";
 
 describe("Static Embed Setup phase - EE, no token", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   describe.each([
     {
       resourceType: "dashboard" as const,
@@ -13,6 +16,7 @@ describe("Static Embed Setup phase - EE, no token", () => {
   ])("$resourceType", ({ resourceType }) => {
     describe("Look and Feel tab", () => {
       it("should not render Font selector", async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         await setup({
           props: {
             resourceType,
@@ -29,6 +33,7 @@ describe("Static Embed Setup phase - EE, no token", () => {
       });
 
       it('should render "Powered by Metabase" banner caption', async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         await setup({
           props: {},
           activeTab: "Look and Feel",

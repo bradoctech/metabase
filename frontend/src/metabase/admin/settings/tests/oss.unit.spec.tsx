@@ -1,4 +1,5 @@
 import { screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 
 import {
   setup as baseSetup,
@@ -22,6 +23,12 @@ const notFoundRoutes = routeObjtoArray(premiumRoutes);
 const upsells = routeObjtoArray(upsellRoutes);
 
 describe("Admin Settings Routing - OSS", () => {
+  beforeEach(() => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
   it("renders the settings editor", async () => {
     await setup({ isAdmin: true });
     expect(

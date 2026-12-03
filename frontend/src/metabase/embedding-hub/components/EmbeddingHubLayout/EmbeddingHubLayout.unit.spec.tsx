@@ -10,6 +10,7 @@ import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen, within } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockSettings,
   createMockTokenFeatures,
@@ -68,6 +69,7 @@ function setup({
         />
       </Route>
       <Route path="security" element={<div>{"Security body"}</div>} />
+      <Route path="appearance" element={<div>{"Appearance body"}</div>} />
     </Route>,
     {
       withRouter: true,
@@ -85,7 +87,10 @@ function findNav() {
 }
 
 describe("EmbeddingHubLayout", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("renders every tab, in design order, each linking to its own path", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setup();
 
     const nav = await findNav();
@@ -100,6 +105,7 @@ describe("EmbeddingHubLayout", () => {
   });
 
   it("shows a gem on the paid tabs, none on Get started, Security or Permissions", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setup();
 
     const nav = await findNav();
@@ -121,6 +127,20 @@ describe("EmbeddingHubLayout", () => {
         ).queryByTestId("upsell-gem"),
       ).not.toBeInTheDocument();
     }
+  });
+
+  it("redirects a commercial tab to Security and keeps the functional tabs available in SP", async () => {
+    const { router } = setup({ initialRoute: "/embedding/appearance" });
+
+    expect(await screen.findByText("Security body")).toBeInTheDocument();
+    expect(router?.location.pathname).toBe("/embedding/security");
+    const nav = await findNav();
+    expect(
+      within(nav).getByRole("link", { name: "Permissions" }),
+    ).toBeVisible();
+    expect(
+      within(nav).queryByRole("link", { name: "Appearance" }),
+    ).not.toBeInTheDocument();
   });
 
   it("opens Get started from the Security tab", async () => {

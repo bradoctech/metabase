@@ -8,6 +8,7 @@ import { createMockSettingsState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
 import { UndoListing } from "metabase/common/components/UndoListing";
 import { dayjs } from "metabase/dayjs";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import type { SettingKey, VersionInfo } from "metabase-types/api";
 import {
   createMockMajorVersionSupport,
@@ -85,6 +86,8 @@ const setup = async (props: {
 };
 
 describe("UpdatesSettingsPage", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("should render a UpdatesSettingsPage", async () => {
     await setup({
       isHosted: false,
@@ -108,6 +111,7 @@ describe("UpdatesSettingsPage", () => {
   });
 
   it("should show upsell when not hosted", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     await setup({
       isHosted: false,
       isPro: false,

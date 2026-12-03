@@ -2,6 +2,7 @@ import userEvent from "@testing-library/user-event";
 
 import { renderWithProviders, screen } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 
 import { UpsellCta } from "./UpsellCta";
 
@@ -48,6 +49,12 @@ function setup({
     mockOnClickCapture,
   };
 }
+
+beforeEach(() => {
+  jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+});
+
+afterEach(() => jest.restoreAllMocks());
 
 describe("UpsellCta", () => {
   beforeEach(() => {

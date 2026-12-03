@@ -84,7 +84,7 @@ const setup = async (props: {
 };
 
 describe("EmailFromAddressWidgets", () => {
-  it("should be disabled for cloud users who don't have feature flag", async () => {
+  it("keeps the address disabled for cloud users without the feature and hides the offer in SP", async () => {
     await setup({
       hosted: true,
       cloudCustomSMTPFF: false,
@@ -97,8 +97,8 @@ describe("EmailFromAddressWidgets", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Whitelabel email notifications"),
-    ).toBeInTheDocument();
+      screen.queryByText("Whitelabel email notifications"),
+    ).not.toBeInTheDocument();
   });
 
   it("should be disabled for cloud users with feature flag who haven't configured smtp", async () => {

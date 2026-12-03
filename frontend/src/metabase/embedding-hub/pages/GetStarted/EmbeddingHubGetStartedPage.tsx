@@ -19,6 +19,7 @@ import type { SdkIframeEmbedSetupModalInitialState } from "metabase/embedding/ty
 import { AIProviderConfigurationModal } from "metabase/metabot/components/AIProviderConfigurationModal";
 import { useDispatch, useSelector } from "metabase/redux";
 import { getUrlWithUtm } from "metabase/selectors/settings";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   Box,
   Card,
@@ -164,8 +165,19 @@ export function EmbeddingHubGetStartedPage() {
     ...(hasSimpleEmbedding ? [] : [{ type: "ai" as const }]),
   ];
   const fineTuneSection: HubCard[] = [
-    ...fineTuneSteps.map((step): HubCard => ({ type: "step", step })),
-    { type: "theme" },
+    ...fineTuneSteps
+      .filter((step) => {
+        const locked = lockedSteps[step.id];
+        return (
+          SP_COMMERCIAL_POLICY.showUpsells ||
+          !locked?.isLocked ||
+          !!locked.reason
+        );
+      })
+      .map((step): HubCard => ({ type: "step", step })),
+    ...(hasSimpleEmbedding || SP_COMMERCIAL_POLICY.showUpsells
+      ? [{ type: "theme" as const }]
+      : []),
     ...(hasSimpleEmbedding ? [{ type: "ai" as const }] : []),
   ];
 
@@ -192,35 +204,40 @@ export function EmbeddingHubGetStartedPage() {
         </Box>
       </Stack>
 
-      <Stack gap="lg">
-        <Box>
-          <Title order={3} c="text-primary">{t`Fine-tune your embed`}</Title>
+      {fineTuneSection.length > 0 && (
+        <Stack gap="lg">
+          <Box>
+            <Title order={3} c="text-primary">{t`Fine-tune your embed`}</Title>
 
-          {hasSimpleEmbedding ? (
-            <Text c="text-secondary" mt={4}>
-              {t`If you have a more sophisticated setup in mind, with many users and tenants, then keep going.`}
-            </Text>
-          ) : (
-            <Box mt="lg">
-              <EmbeddingHubUpsellBanner
-                title={t`Upgrade to Metabase Pro to configure advanced options.`}
-                campaign={UTM_CAMPAIGN}
-                location={UTM_CONTENT}
-              />
-            </Box>
-          )}
-        </Box>
+            {hasSimpleEmbedding ? (
+              <Text c="text-secondary" mt={4}>
+                {t`If you have a more sophisticated setup in mind, with many users and tenants, then keep going.`}
+              </Text>
+            ) : SP_COMMERCIAL_POLICY.showUpsells ? (
+              <Box mt="lg">
+                <EmbeddingHubUpsellBanner
+                  title={t`Upgrade to Metabase Pro to configure advanced options.`}
+                  campaign={UTM_CAMPAIGN}
+                  location={UTM_CONTENT}
+                />
+              </Box>
+            ) : null}
+          </Box>
 
-        <Box
-          className={cx(S.cardGrid, !hasSimpleEmbedding && S.cardGridTwoColumn)}
-        >
-          {fineTuneSection.map((card, index) =>
-            renderCard(card, firstSection.length + index + 1),
-          )}
-        </Box>
-      </Stack>
+          <Box
+            className={cx(
+              S.cardGrid,
+              !hasSimpleEmbedding && S.cardGridTwoColumn,
+            )}
+          >
+            {fineTuneSection.map((card, index) =>
+              renderCard(card, firstSection.length + index + 1),
+            )}
+          </Box>
+        </Stack>
+      )}
 
-      <UsefulLinksSection />
+      {SP_COMMERCIAL_POLICY.showExternalHelpLinks && <UsefulLinksSection />}
 
       {modals}
     </Stack>

@@ -12,6 +12,7 @@ import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen, waitFor } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockSettings,
   createMockTokenFeatures,
@@ -57,6 +58,7 @@ function setup({ hasTenants = false, isUsingTenants = false }: SetupOpts = {}) {
 describe("EmbeddingHubTenancyPage", () => {
   describe("not licensed", () => {
     it("upsells and offers nothing to turn on", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup({ hasTenants: false });
 
       expect(

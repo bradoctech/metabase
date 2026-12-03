@@ -827,3 +827,144 @@ EMB65-02:
 EMB65-03:
 EMB65-04:
 ```
+
+## Lote 9 — Traduções pt-BR e política SP
+
+Use a `saopaulov65`, com a conta de teste em **Português (Brasil)**. Os catálogos foram regenerados. Reinicie o backend pelo seu terminal e recarregue o navegador. Se o frontend estiver ligado, deixe recompilar os bundles. O roteiro só consulta ou abre configurações e pode ser executado sem salvar formulários.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| TS65-01 | Geral em pt-BR e textos de coleta | OK |
+| TS65-02 | E-mail e LDAP, conforme disponibilidade | OK parcial. Textos conferidos em pt-BR. Controle de CC/BCC e envio via SMTP sem exercício, sem bloqueio para o aceite local. |
+| TS65-03 | String e ajuda local do PostgreSQL | OK |
+| TS65-04 | Rótulos, opções e ajuda dos drivers | OK nos três drivers da instância local (MySQL, PostgreSQL e SQLite). Athena, BigQuery, Druid e Snowflake ficaram sem exercício. |
+| TS65-05 | Mapas e rótulo de compartilhamento | OK no trecho exercitado. Rótulo e descrição de Mapas confirmados na captura. Compartilhar sem confirmação específica. Cadastro de GeoJSON sem exercício. |
+| TS65-06 | Navegação administrativa e páginas comerciais sem recurso | OK. Compartilhamento público acessível pelo fim do menu lateral de Configuração. As cinco rotas redirecionaram para Geral e as ofertas ficaram ocultas. |
+| TS65-07 | Uploads e Ajuda | OK |
+| TS65-08 | Central de incorporação | OK. Política comercial aprovada e traduções em pt-BR confirmadas no reteste do seletor de áreas, de Primeiros passos e de Segurança. |
+| TS65-09 | Introdução, informações do conteúdo e aviso da Lixeira | OK. Trecho opcional da coleção arquivada sem confirmação específica. |
+
+### Primeiro grupo — TS65-01 a TS65-05
+
+#### TS65-01 — Geral em português
+
+**Pré-requisito** — administrador de teste, em **Português (Brasil)**.
+
+1. Abra **Admin → Configuração → Geral**.
+2. Procure a configuração da página inicial, **Tabelas e raios-X** e a opção de coleta de uso.
+3. Recarregue a página e confira os textos novamente.
+
+**Esperado** — o menu mostra **Geral** e os rótulos ficam em português. A descrição da coleta de dados anônimos termina com um ponto.
+
+#### TS65-02 — E-mail e autenticação LDAP
+
+**Pré-requisito** — administrador com acesso às páginas de configuração. SMTP é necessário apenas para o trecho de destinatários quando a tela depende dele.
+
+1. Abra **Admin → Configuração → E-mail**. Procure **Adicionar destinatários como CC ou BCC**, caso o controle esteja visível.
+2. Abra **Configuração → Autenticação → LDAP**. Confira as descrições de atributos, mapeamento de grupos e aviso de salvar configurações.
+3. Se uma seção estiver indisponível, registre qual pôde conferir.
+
+**Esperado** — as mensagens disponíveis ficam em pt-BR. Termos técnicos, chaves e exemplos de configuração continuam com seus nomes originais.
+
+#### TS65-03 — PostgreSQL, string e ajuda integrada
+
+**Pré-requisito** — administrador com acesso a **Banco de dados → Adicionar banco de dados**.
+
+1. Selecione **PostgreSQL**. Use a opção de preencher com string de conexão, se o formulário oferecer a escolha.
+2. Confira o rótulo **String de conexão (opcional)** e a URI de exemplo.
+3. Clique em **A ajuda está aqui** no formulário. Confira as seções de conexão, sincronização e string de conexão. Feche e reabra o painel.
+
+**Esperado** — rótulo e documento de ajuda em português, com exemplos e comandos preservados. O formulário oferece a ajuda integrada.
+
+#### TS65-04 — Metadados de conexão de outros drivers
+
+**Pré-requisito** — cadastro de banco aberto. Use os drivers disponíveis nessa instância.
+
+1. Alterne entre os drivers que a instância oferece. Inclua Athena, BigQuery, Druid ou Snowflake quando disponíveis.
+2. Expanda as opções avançadas e observe exemplos de campos como **Região**, **Conjuntos de dados**, **Porta do nó broker** e **Função**.
+3. Anote quais drivers abriu e eventual rótulo, descrição ou opção de interface ainda em inglês.
+
+**Esperado** — os textos cobertos pelo catálogo aparecem em pt-BR. Protocolos, variáveis, exemplos e valores enviados pelo formulário permanecem originais.
+
+O formulário usa a lista de drivers disponíveis retornada pelo backend. O comando local usa um perfil sem o alias Clojure `:drivers`. Athena, BigQuery, Druid e Snowflake pertencem aos módulos de drivers incluídos por esse alias e seguem sem cobertura manual nesta instância.
+
+#### TS65-05 — Mapas e Compartilhar
+
+**Pré-requisito** — acesso administrativo a Mapas e a uma pergunta ou dashboard salvo.
+
+1. Abra **Admin → Configuração → Mapas**. Confira o rótulo da URL pública do servidor de blocos e a descrição sobre chaves privadas.
+2. Abra uma pergunta ou um dashboard e passe o mouse no ícone de compartilhamento. Abra e feche o menu.
+
+**Esperado** — rótulo e descrição do servidor de mapas em português. O botão de compartilhamento mostra **Compartilhar** e o menu continua disponível.
+
+O modal **Adicione um novo mapa** preenche os dois seletores com as chaves de `properties` do GeoJSON após informar a URL e clicar em **Carregar**. Até carregar um arquivo com essas chaves, os seletores ficam sem opções. Esta etapa de cadastro é independente da conferência dos textos do servidor de blocos.
+
+```text
+TS65-01:
+TS65-02:
+TS65-03:
+TS65-04:
+TS65-05:
+```
+
+### Segundo grupo — TS65-06 a TS65-09
+
+#### TS65-06 — Navegação e menus de administração
+
+**Pré-requisito** — administrador de teste, preferencialmente na edição OSS ou sem as funcionalidades licenciadas das telas em teste.
+
+1. Abra **Admin → Configuração** e confira o menu de administração.
+2. Abra **Geral** e **Autenticação**. Abra **Compartilhamento público** no fim do menu lateral principal de **Configuração**, abaixo de **Uploads**.
+3. Na mesma instância, abra `/admin/settings/whitelabel`, `/admin/settings/remote-sync`, `/admin/settings/custom-visualizations`, `/admin/settings/cloud` e `/admin/settings/license`, uma por vez, e anote o destino de cada endereço.
+
+**Esperado** — os itens promocionais e o menu Licença ficam ocultos. Páginas estritamente comerciais redirecionam sem loop. Os recursos licenciados habilitados continuam sujeitos aos controles oficiais.
+
+#### TS65-07 — Uploads e Ajuda
+
+**Pré-requisito** — administrador de teste e acesso ao menu de dados.
+
+1. Em **Admin → Configuração → Uploads**, confira a tela de configuração disponível.
+2. Volte para a área principal, abra **Adicionar dados** (botão `+` da seção **Dados** na barra lateral, quando disponível) e selecione **CSV**. Confira o estado inicial ou a mensagem de configuração necessária.
+3. Abra **Admin → Ajuda**. Confira as opções de diagnóstico e as informações técnicas.
+
+**Esperado** — configuração de Uploads, fluxo de CSV e diagnóstico acessíveis. As ofertas de compra de armazenamento e os links externos de ajuda cobertos pela política ficam ocultos.
+
+#### TS65-08 — Central de incorporação
+
+**Pré-requisito** — administrador de teste com acesso ao Hub de incorporação.
+
+1. Abra o Hub pelo seletor de áreas (ícone de quatro quadrados) ou acesse `/embedding`. Confira as abas de introdução, **Segurança** e **Permissões**.
+2. Sem licença para temas, abra diretamente `/embedding/appearance` e confira se termina em `/embedding/security`.
+3. Em **Segurança**, confira a opção **Ativar incorporações para convidados**. Volte a `/embedding/get-started`, abra a etapa **Obter trecho de código de incorporação** e feche o assistente sem publicar.
+
+**Esperado** — configurações de segurança e assistente acessíveis. Abas exclusivamente promocionais ficam ocultas e o acesso direto a uma aba coberta pela política abre Segurança. Com a funcionalidade habilitada, a aba correspondente continua disponível.
+
+**Reteste de pt-BR**
+
+1. Com a conta em **Português (Brasil)** e o novo catálogo carregado, abra o seletor de áreas e confira **Central de incorporação**. Abra essa área e confira o mesmo nome no cabeçalho lateral.
+2. Abra `/embedding/get-started`. Confira **Primeiros passos**, **Primeiros passos com a incorporação do Metabase**, **Crie sua primeira incorporação** e o texto introdutório. Confira as descrições de **Obter trecho de código de incorporação** e **Configurar IA**.
+3. Abra `/embedding/security`. Confira **Ativar incorporação**, a descrição da incorporação modular e **Chave secreta para incorporações de convidados**. Mantenha o estado atual dos controles.
+
+**Esperado** — os rótulos e descrições indicados estão em português no seletor de áreas e nas duas páginas.
+
+**Resultado** — reteste manual em 03/12/2026 aprovado pelo usuário.
+
+#### TS65-09 — Introdução e informações do conteúdo
+
+**Pré-requisito** — aplicação local com uma pergunta salva e acesso à tela de introdução.
+
+1. Acesse `/getting-started` e confira os passos de introdução disponíveis.
+2. Abra uma pergunta salva e clique no ícone `ⓘ` de **Mais informações** no cabeçalho.
+3. Confira os controles e informações disponíveis para o perfil.
+4. Se já houver uma coleção de teste na Lixeira, abra-a e confira o aviso no topo.
+
+**Esperado** — passos de configuração e informações da pergunta continuam disponíveis. Rodapés de ajuda externa e ofertas cobertas pela política ficam ocultos. A coleção arquivada exibe **Esta coleção está no lixo.**
+
+```text
+TS65-06:
+TS65-07:
+TS65-08:
+TS65-09:
+```
+
+Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Identifique o trecho pendente em cenários parciais. Testes de envio SMTP, autenticação LDAP real, upload completo, licenças e integração publicada dependem do ambiente. Data Studio, Monitor e transformações terão roteiro próprio.

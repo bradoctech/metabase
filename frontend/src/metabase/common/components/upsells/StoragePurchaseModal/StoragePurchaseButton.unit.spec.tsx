@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { mockStorageCloudAddOn } from "metabase-types/api/mocks/add-ons";
 
 import { StoragePurchaseButton } from "./StoragePurchaseButton";
@@ -60,6 +61,12 @@ const getUpsellEvents = (event: string) =>
   mockTrackSchemaEvent.mock.calls.filter(
     ([schema, data]) => schema === "upsell" && data?.event === event,
   );
+
+beforeEach(() => {
+  jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+});
+
+afterEach(() => jest.restoreAllMocks());
 
 describe("StoragePurchaseButton", () => {
   beforeEach(() => {

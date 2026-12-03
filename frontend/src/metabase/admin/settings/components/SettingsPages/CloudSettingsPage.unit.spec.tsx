@@ -1,7 +1,9 @@
 import fetchMock from "fetch-mock";
 
 import { setupPropertiesEndpoints } from "__support__/server-mocks";
+import { createMockSettingsState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockSettings,
   createMockTokenFeatures,
@@ -22,12 +24,16 @@ const setup = ({ hosting }: { hosting: boolean }) => {
     storeInitialState: {
       // upsells only display to admins
       currentUser: createMockUser({ is_superuser: true }),
+      settings: createMockSettingsState(settings),
     },
   });
 };
 
 describe("CloudSettingsPage", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("should show migration upsell for admins without hosting", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     await setup({ hosting: false });
 
     expect(

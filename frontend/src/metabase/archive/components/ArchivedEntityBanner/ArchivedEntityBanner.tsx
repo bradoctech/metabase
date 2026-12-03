@@ -54,9 +54,11 @@ export const ArchivedEntityBanner = ({
               <Icon className={Styles.iconStyle} name="trash_filled" />
             </Box>
             <Text color="text-primary-inverse" size="md" lh="1rem">
-              {c(
-                "{0} is the entity in the trash, e.g. collection, dashboard, etc.",
-              ).t`This ${entityType} is in the trash.`}
+              {entityType === "collection"
+                ? t`This collection is in the trash.`
+                : c(
+                    "{0} is the entity in the trash, e.g. collection, dashboard, etc.",
+                  ).t`This ${entityType} is in the trash.`}
             </Text>
           </Flex>
           {hasAction && (

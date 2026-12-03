@@ -10,7 +10,8 @@ import {
   AreaTab,
 } from "metabase/nav/components/AreaLayout";
 import { useDispatch } from "metabase/redux";
-import { Outlet, useLocation } from "metabase/router";
+import { Outlet, redirect, useLocation } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { FixedSizeIcon, Flex, Stack } from "metabase/ui";
 import * as Urls from "metabase/urls";
 import type { IconName } from "metabase-types/api";
@@ -88,6 +89,9 @@ export function EmbeddingHubLayout() {
   ];
 
   const currentTab = tabs.find((tab) => isTabSelected(tab, pathname));
+  if (currentTab?.isGated && !SP_COMMERCIAL_POLICY.showUpsells) {
+    return redirect(Urls.embeddingHubSecurity());
+  }
   // The theme editor takes over the window -- no nav, no app switcher -- so its
   // side-by-side editor and preview panels get the whole screen.
   const isThemeEditor = pathname.startsWith(
@@ -100,17 +104,19 @@ export function EmbeddingHubLayout() {
 
   const upperNav = (
     <Stack component="nav" gap="0.75rem" aria-label={t`Embedding hub`}>
-      {tabs.map((tab) => (
-        <AreaTab
-          key={tab.to}
-          label={tab.label}
-          icon={tab.icon}
-          to={tab.to}
-          isSelected={isTabSelected(tab, pathname)}
-          isGated={tab.isGated}
-          showLabel={isNavbarOpened}
-        />
-      ))}
+      {tabs
+        .filter((tab) => !tab.isGated || SP_COMMERCIAL_POLICY.showUpsells)
+        .map((tab) => (
+          <AreaTab
+            key={tab.to}
+            label={tab.label}
+            icon={tab.icon}
+            to={tab.to}
+            isSelected={isTabSelected(tab, pathname)}
+            isGated={tab.isGated}
+            showLabel={isNavbarOpened}
+          />
+        ))}
     </Stack>
   );
 

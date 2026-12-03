@@ -121,3 +121,17 @@ A lista de perguntas e dashboards publicados permanece acessível ao administrad
 O [roteiro de validação](../smoke-tests/saopaulov65-smoke.md#revisão-de-incorporação) separa inventário, inicialização com configuração legada, troca para a flag modular e abertura a partir das aplicações hospedeiras. A execução depende da cópia isolada e fica pendente até ela estar disponível.
 
 Em 03/12/2026, a regressão do frontend passou com 157 testes em 26 suítes, incluindo o Hub de incorporação, seus controles de Segurança e os componentes de perguntas e dashboards públicos ou incorporados. O backend passou com 22 testes e 139 asserções em H2 em memória e porta efêmera. A cobertura inclui o fallback legado, o conflito de flags, a listagem de publicações, os tipos de embed legado e guest e a execução autorizada ou bloqueada de uma consulta de dashboard incorporado.
+
+## Lote 9 — Traduções pt-BR e política SP
+
+Os catálogos foram mesclados por `msgctxt` e `msgid` a partir da revisão `175c377fbad` da v64. O catálogo pt-BR recebeu 129 entradas, sete correções de tradução e referências frontend em 50 entradas já existentes. A tradução de **Compartilhar** usa o contexto introduzido pela v65. O aviso da Lixeira traduz a frase inteira para **Esta coleção está no lixo.** As opções dos drivers localizam o texto apresentado e preservam os campos, identificadores e valores técnicos submetidos pelo formulário.
+
+A ajuda integrada do PostgreSQL usa o documento pt-BR para esse locale. A adaptação inclui as mudanças da documentação da v65 sobre conexão de escrita e ações de dados. Foram confirmadas as 174 mensagens de conexão no JSON pt-BR gerado por `mise exec -- ./bin/i18n/build-translation-resources`. O relatório global de i18n manteve 195 ocorrências. A ocorrência de pt-BR em uma mensagem de cláusulas com índice de placeholder é preexistente.
+
+A política SP volta a controlar a apresentação de ofertas, menu Licença e ajuda externa, com os gates oficiais de acesso e licença preservados. A adaptação usa o Hub de incorporação da v65. Abas que só exibem ofertas ficam ocultas e o acesso direto a elas leva à Segurança. As opções efetivamente habilitadas, a configuração de convidado e os passos do assistente continuam disponíveis.
+
+Validação local em 03/12/2026. A regressão direcionada acumulou 133 suítes Jest aprovadas após os retestes. Oxlint, Oxfmt e `git diff --check` passaram. Os dois grupos do smoke tiveram aceite para os fluxos exercitados. O segundo confirmou os redirecionamentos para Geral e as telas de Uploads, Ajuda, incorporação e introdução. A cobertura de SMTP, drivers ausentes, cadastro de GeoJSON, rótulo Compartilhar e coleção arquivada está discriminada no roteiro.
+
+O retorno de TS65-08 identificou textos em inglês da interface nova de incorporação. Foram adicionadas 11 entradas ao catálogo, incluindo o nome **Central de incorporação**, os textos de **Primeiros passos** e os rótulos de **Segurança**. O build de traduções passou e as 11 entradas foram conferidas no JSON gerado de pt-BR. O usuário aprovou o reteste manual em 03/12/2026. A checagem global de tipos e o build de produção seguem pendentes.
+
+A marca e as rotas do Data Studio, Monitor e transformações compõem a próxima leva. A migração da incorporação com cópia isolada do banco e validação do ambiente do cliente permanece registrada na revisão de incorporação. [Roteiro do lote 9](../smoke-tests/saopaulov65-smoke.md#lote-9--traduções-pt-br-e-política-sp)

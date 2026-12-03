@@ -10,6 +10,7 @@ import type {
 } from "metabase/databases/types";
 import { FormSubmitButton } from "metabase/forms/components/FormSubmitButton";
 import { useSetting } from "metabase/settings";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { ActionIcon, Button, Flex, Icon, Text, Tooltip } from "metabase/ui";
 import type { DatabaseData } from "metabase-types/api";
 
@@ -50,7 +51,7 @@ export const DatabaseFormFooter = ({
         <Flex justify="space-between" align="center" w="100%">
           <Flex gap="sm" align="center">
             <DatabaseTestConnectionButton />
-            {isNew && (
+            {isNew && SP_COMMERCIAL_POLICY.showExternalHelpLinks && (
               <Tooltip label={t`Need help connecting?`}>
                 <ActionIcon
                   component={ExternalLink}

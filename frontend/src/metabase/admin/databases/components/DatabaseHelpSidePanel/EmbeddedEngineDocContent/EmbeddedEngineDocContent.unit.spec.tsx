@@ -4,6 +4,10 @@ import { render, screen } from "__support__/ui";
 
 import { EmbeddedEngineDocContent } from "./EmbeddedEngineDocContent";
 
+jest.mock("metabase/common/hooks/use-locale", () => ({
+  useLocale: () => ({ locale: "en" }),
+}));
+
 jest.mock(
   "docs/databases/connections/postgresql.md",
   () => "Postgres Markdown content",

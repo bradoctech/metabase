@@ -7,6 +7,7 @@ import {
 } from "__support__/server-mocks";
 import { renderWithProviders, screen, waitFor } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { createMockUser } from "metabase-types/api/mocks";
 
 import { UpsellBanner, type UpsellBannerProps } from "./UpsellBanner";
@@ -45,6 +46,12 @@ function setup(
     },
   );
 }
+
+beforeEach(() => {
+  jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+});
+
+afterEach(() => jest.restoreAllMocks());
 
 describe("UpsellsBanner > Upsell Banner", () => {
   it("should render a link with internalLink provided", async () => {

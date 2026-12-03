@@ -4,6 +4,7 @@ import { setupTrialAvailableEndpoint } from "__support__/server-mocks";
 import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { createMockUser } from "metabase-types/api/mocks";
 
 import type { UpsellCardContentProps } from "./UpsellCardContent";
@@ -53,6 +54,12 @@ function setup({ isHosted, isAdmin = true, isStoreUser = false }: SetupOpts) {
     },
   );
 }
+
+beforeEach(() => {
+  jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+});
+
+afterEach(() => jest.restoreAllMocks());
 
 describe("UpsellCardContent", () => {
   describe("trial availability check", () => {

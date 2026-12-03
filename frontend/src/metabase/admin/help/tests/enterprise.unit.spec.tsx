@@ -4,6 +4,7 @@ import fetchMock from "fetch-mock";
 import { screen, waitFor, within } from "__support__/ui";
 import { dayjs } from "metabase/dayjs";
 import { reinitialize } from "metabase/plugins";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import type { TokenFeatures } from "metabase-types/api";
 
 import {
@@ -49,6 +50,7 @@ function getDiagFromHref(href: string | null): unknown {
 describe("Help (EE)", () => {
   afterEach(() => {
     reinitialize();
+    jest.restoreAllMocks();
   });
 
   it("does not show the `Helping hand` section without a token", async () => {
@@ -67,6 +69,7 @@ describe("Help (EE)", () => {
 
   describe("on a paid plan without the support-users feature", () => {
     it("links `Get help` to the premium help page with the instance version and diagnostic info", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showExternalHelpLinks", true);
       setup({ tokenFeatures: PRO_SELF_HOSTED_FEATURES });
 
       const link = await screen.findByRole("link", { name: /Get help/ });

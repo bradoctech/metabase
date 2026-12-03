@@ -7,6 +7,7 @@ import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockSettings,
   createMockTokenFeatures,
@@ -49,6 +50,7 @@ function setup({ hasContentTranslation = false }: SetupOpts = {}) {
 
 describe("EmbeddingHubLocalizationPage", () => {
   it("upsells when content translation is not licensed", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setup({ hasContentTranslation: false });
 
     expect(

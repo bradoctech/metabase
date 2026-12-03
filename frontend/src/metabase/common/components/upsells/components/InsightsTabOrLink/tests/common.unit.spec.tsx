@@ -1,9 +1,13 @@
 import { screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 
 import { setup } from "./setup";
 
 describe("InsightsTabOrLink (OSS)", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("renders a tab for admins", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     await setup({
       isUserAdmin: true,
     });

@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event";
 
 import { fireEvent, screen, waitFor, within } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { mockStorageCloudAddOn } from "metabase-types/api/mocks/add-ons";
 
 import { setup, setupHostedInstance } from "./setup";
@@ -23,6 +24,8 @@ const largeFile = new File(["test,data"], "large-dataset.csv", {
 Object.defineProperty(largeFile, "size", { value: 200 * 1024 * 1024 + 1 });
 
 describe("AddDataModal", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("should render when opened", () => {
     setup();
 
@@ -173,6 +176,7 @@ describe("AddDataModal", () => {
     });
 
     it("should offer the admin to either enable uploads or add storage on a hosted instance", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setupHostedInstance({
         isAdmin: true,
         uploadsEnabled: false,
@@ -213,6 +217,7 @@ describe("AddDataModal", () => {
     });
 
     it("falls back to a store link on a hosted instance without a purchasable add-on", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setupHostedInstance({ isAdmin: true, uploadsEnabled: false });
 
       await userEvent.click(await screen.findByRole("tab", { name: /CSV$/ }));

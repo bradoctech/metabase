@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { createMockDashboard } from "metabase-types/api/mocks";
 
 import { getMockResource, setup } from "./setup";
@@ -18,6 +19,8 @@ const DATE_PARAMETER_MOCK = {
 };
 
 describe("Static Embed Setup phase", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   describe.each([
     {
       resourceType: "dashboard" as const,
@@ -459,6 +462,7 @@ describe("Static Embed Setup phase", () => {
       });
 
       it("should not render Font selector", async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         await setup({
           props: {
             resourceType,
@@ -485,6 +489,7 @@ describe("Static Embed Setup phase", () => {
       });
 
       it('should render "Powered by Metabase" banner caption', async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         await setup({
           props: {},
           activeTab: "Look and Feel",

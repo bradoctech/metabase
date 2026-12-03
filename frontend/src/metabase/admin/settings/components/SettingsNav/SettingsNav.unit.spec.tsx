@@ -4,6 +4,7 @@ import { setupSettingEndpoint } from "__support__/server-mocks";
 import { createMockSettingsState } from "__support__/state";
 import { renderWithProviders, screen, within } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import type { TokenFeatures } from "metabase-types/api";
 import {
   createMockSettings,
@@ -53,6 +54,8 @@ const setup = async ({
 };
 
 describe("SettingsNav", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("should render the settings nav", async () => {
     await setup({ initialRoute: "/admin/settings/general" });
 
@@ -60,7 +63,7 @@ describe("SettingsNav", () => {
     expect(await screen.findByText("Authentication")).toBeInTheDocument();
   });
 
-  it("should show Remote sync upsell nav item for non-pro plans", async () => {
+  it("should hide commercial navigation while preserving available settings", async () => {
     await setup({
       initialRoute: "/admin/settings/general",
       tokenFeatures: {
@@ -69,7 +72,18 @@ describe("SettingsNav", () => {
       },
     });
 
-    expect(await screen.findByText("Remote sync")).toBeInTheDocument();
+    expect(await screen.findByText("General")).toBeInTheDocument();
+    for (const label of [
+      "Remote sync",
+      "Appearance",
+      "Cloud",
+      "License",
+      "Custom visualizations",
+    ]) {
+      expect(screen.queryByText(label)).not.toBeInTheDocument();
+    }
+    expect(screen.getByText("Uploads")).toBeInTheDocument();
+    expect(screen.getByText("Maps")).toBeInTheDocument();
   });
 
   it("should hide Remote sync upsell nav item for pro plans", async () => {
@@ -150,6 +164,7 @@ describe("SettingsNav", () => {
   ])(
     "should show the upsell gem on the Appearance link only without the whitelabel feature (whitelabel: $whitelabel)",
     async ({ whitelabel, hasGem }) => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       await setup({
         initialRoute: "/admin/settings/general",
         tokenFeatures: { whitelabel },

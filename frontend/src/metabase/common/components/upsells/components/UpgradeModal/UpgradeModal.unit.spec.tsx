@@ -8,6 +8,7 @@ import {
 } from "__support__/server-mocks";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { createMockUser } from "metabase-types/api/mocks";
 
 import { UpgradeModal } from "./UpgradeModal";
@@ -25,6 +26,12 @@ const setup = ({ opened = true }: { opened?: boolean } = {}) => {
 };
 
 describe("UpgradeModal", () => {
+  beforeEach(() => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
   // State 1: Trial up available
   describe("state 1: trial up available", () => {
     beforeEach(() => {
