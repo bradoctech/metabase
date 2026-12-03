@@ -13,6 +13,7 @@ import {
   getLabelsMetricColumn,
   getStackOffset,
 } from "metabase/viz-core";
+import { isDate, isNumericBaseType } from "metabase-lib/v1/types/utils/isa";
 import type {
   DatasetColumn,
   RowValue,
@@ -57,9 +58,11 @@ export const getFormatters = (
   };
 
   const shouldFormatXTicksAsPercent = getStackOffset(settings) === "expand";
+  const column = chartColumns.dimension.column;
 
   return {
     yTickFormatter,
+    yTickTitleCase: !isDate(column) && !isNumericBaseType(column),
     xTickFormatter: shouldFormatXTicksAsPercent
       ? percentXTicksFormatter
       : xTickFormatter,

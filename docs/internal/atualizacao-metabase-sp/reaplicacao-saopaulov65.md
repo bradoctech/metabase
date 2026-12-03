@@ -72,3 +72,13 @@ No SQLite, metadados de expressões nulas reportadas pelo JDBC como `NUMERIC` ge
 O usuário confirmou o aceite manual local em 02/12/2026 para NU65-01 a NU65-05, incluindo a exportação CSV. Dashboard com filtros, recarga com usuário comum, KPIs e drivers do banco real seguem sem validação específica. [Smoke de nulos](../smoke-tests/saopaulov65-smoke.md#lote-6--valores-nulos-em-tabelas-e-indicadores)
 
 Passaram 27 suítes e 570 testes Jest. O reteste do Número passou com 30 testes, incluindo preservação do valor nulo no evento de clique. O runner Clojure passou em seis testes do driver e da anotação, com 29 asserções. Oxlint, Oxfmt, cljfmt e `git diff --check` passaram.
+
+## Lote 7 — Eixos e tooltips dos gráficos
+
+Categorias textuais recebem Title Case com conectores em português e são abreviadas após dez caracteres. Datas e números preservam a capitalização do formato configurado. Nos eixos de dimensão cartesianos e no BoxPlot, o tooltip nativo do ECharts usa o valor ou o índice do rótulo dentro do eixo, exibindo o texto completo mesmo quando há prefixos iguais. Os eixos métricos mantêm sua formatação.
+
+No gráfico horizontal, a aplicação usa tooltip flutuante com os tokens de contraste do tema. O componente compartilhado usa o mesmo texto para medir e desenhar os rótulos, preserva o limite de largura e fornece o título SVG completo na renderização estática. A abreviação fica restrita ao rótulo do eixo, e os handlers e a série de dados usam os valores originais.
+
+Passaram 98 suítes e 1.004 testes Jest, com um ignorado pela suíte. Uma execução ampliada encontrou três divergências em `viz-core/lib/settings/series.unit.spec.ts`: a suíte espera cores da paleta oficial, enquanto o código já usa os tokens SP da fundação. A repetição de eixos, tooltips, Visualizer e renderização estática foi executada sem essa suíte. Oxlint, Oxfmt e `git diff --check` passaram. A checagem global de tipos e o build de produção permanecem pendentes. [Smoke de eixos e tooltips](../smoke-tests/saopaulov65-smoke.md#lote-7--eixos-e-tooltips-dos-gráficos)
+
+O usuário confirmou o aceite manual local em 02/12/2026 para AX65-01 a AX65-05. A exportação recebeu aceite no escopo exercitado, com formatos testados não discriminados.

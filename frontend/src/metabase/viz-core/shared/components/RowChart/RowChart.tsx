@@ -1,8 +1,10 @@
+import type { StringLike } from "@visx/scale";
 import type { NumberValue } from "d3-scale";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import type { TextWidthMeasurer } from "metabase/utils/measure-text";
 
+import { formatAxisLabel } from "../../../lib/axis-label";
 import type { SeriesInfo } from "../../types/data";
 import type { HoveredData } from "../../types/events";
 import type { ChartTicksFormatters } from "../../types/format";
@@ -60,6 +62,10 @@ export interface RowChartProps<TDatum> {
 
   hoveredData?: HoveredData | null;
   onClick?: (event: React.MouseEvent, bar: BarData<TDatum, SeriesInfo>) => void;
+  renderAxisLabel?: (
+    label: string,
+    target: React.ReactElement,
+  ) => React.ReactNode;
   onHover?: (
     event: React.MouseEvent,
     bar: BarData<TDatum, SeriesInfo> | null,
@@ -103,6 +109,7 @@ export const RowChart = <TDatum,>({
   hoveredData,
   onClick,
   onHover,
+  renderAxisLabel,
 }: RowChartProps<TDatum>) => {
   const isMeasured = typeof width === "number" && typeof height === "number";
 
@@ -143,13 +150,18 @@ export const RowChart = <TDatum,>({
     [stackOffset, trimmedData, multipleSeries, seriesColors, xScaleType],
   );
 
-  const { xTickFormatter, yTickFormatter } = tickFormatters;
+  const { xTickFormatter, yTickFormatter, yTickTitleCase } = tickFormatters;
+  const yTickDisplayFormatter = useCallback(
+    (value: StringLike) =>
+      formatAxisLabel(yTickFormatter(value), yTickTitleCase),
+    [yTickFormatter, yTickTitleCase],
+  );
 
   const margin = useMemo(
     () =>
       getChartMargin(
         seriesData,
-        yTickFormatter,
+        yTickDisplayFormatter,
         theme.axis.ticks,
         theme.axis.label,
         goal != null,
@@ -162,7 +174,7 @@ export const RowChart = <TDatum,>({
       ),
     [
       seriesData,
-      yTickFormatter,
+      yTickDisplayFormatter,
       theme.axis.ticks,
       theme.axis.label,
       goal,
@@ -268,6 +280,7 @@ export const RowChart = <TDatum,>({
       goal={rowChartGoal}
       hoveredData={hoveredData}
       yTickFormatter={yTickFormatter}
+      yTickDisplayFormatter={yTickDisplayFormatter}
       xTickFormatter={xTickFormatter}
       labelsFormatter={labelsFormatter}
       xTicks={xTicks}
@@ -279,6 +292,7 @@ export const RowChart = <TDatum,>({
       measureTextWidth={measureTextWidth}
       onClick={onClick}
       onHover={onHover}
+      renderAxisLabel={renderAxisLabel}
     />
   );
 };

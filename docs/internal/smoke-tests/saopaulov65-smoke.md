@@ -533,3 +533,103 @@ NU65-03:
 NU65-04:
 NU65-05:
 ```
+
+## Lote 7 — Eixos e tooltips dos gráficos
+
+Use **Nova → Consulta SQL** no Sample Database, cole a consulta e clique no botão ▶ do editor para executar.
+
+```sql
+SELECT 'departamento regional norte' AS categoria, 10 AS valor, 20 AS outra
+UNION ALL
+SELECT 'departamento regional sul', 20, 10
+UNION ALL
+SELECT 'gestão de dados e educação', 30, 15
+UNION ALL
+SELECT 'vendas', 15, 12;
+```
+
+### Configurar o gráfico de Barra para AX65-01
+
+1. Depois que o resultado aparecer, clique em **Visualização** no canto inferior esquerdo. Escolha **Barra**, o ícone com barras verticais.
+2. Clique na **engrenagem ao lado do botão Visualização** e abra a aba **Dados**.
+3. Em **Eixo X**, clique no campo ou na seta ao lado dele e selecione `categoria`. Essa é a dimensão que fornece os nomes sob as barras.
+4. Em **Eixo Y**, selecione `valor`. Se `outra` tiver sido incluída automaticamente, retire-a no **×** ao lado do campo. Deixe apenas `valor` para este cenário.
+5. Feche a engrenagem para ampliar o gráfico. Salve a pergunta numa coleção de teste para reutilizá-la no dashboard.
+
+Os campos de seleção das colunas ficam na aba **Dados**. Use a aba **Eixos** para configurações como escala e título.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| AX65-01 | Barras verticais com prefixos iguais | OK — confirmado pelo usuário em 02/12/2026 |
+| AX65-02 | Barras horizontais em pergunta e dashboard | OK — confirmado pelo usuário em 02/12/2026 |
+| AX65-03 | Linha, Combo, tooltip de dados e Visualizer | OK — confirmado pelo usuário em 02/12/2026 |
+| AX65-04 | Dimensões temporais e numéricas | OK — confirmado pelo usuário em 02/12/2026 |
+| AX65-05 | Exportações de dados e imagem | OK — confirmado pelo usuário em 02/12/2026, com formatos testados não discriminados |
+
+### AX65-01 — Barras com categorias longas
+
+**Pré-requisito** — consulta de categorias em **Barra**, configurada pelos passos acima, em janela larga.
+
+1. Confira os dois rótulos de departamento e o rótulo curto `vendas`.
+2. Passe o mouse sobre cada rótulo que começa com `Departamen`. Em seguida, mova o cursor para fora do eixo.
+3. Passe o cursor sobre as barras de Norte e Sul e confira os respectivos valores.
+
+**Esperado** — os departamentos exibem `Departamen...` e a categoria curta exibe `Vendas`. Cada tooltip de eixo mostra o texto completo do seu departamento e desaparece ao sair. Os tooltips das barras mostram os valores 10 e 20.
+
+### AX65-02 — Gráfico de barras horizontais
+
+**Pré-requisito** — mesma consulta em **Linha** (ícone de barras horizontais). Na engrenagem da visualização, abra **Dados**, selecione `categoria` no **Eixo Y** e `valor` no **Eixo X**. Para testar no dashboard, salve essa pergunta e a de **Barra** e adicione as duas.
+
+1. Passe o cursor sobre cada categoria de departamento na pergunta. Mova o cursor ao longo do mesmo rótulo e depois saia.
+2. Repita no dashboard, com os dois gráficos visíveis. Estreite o card horizontal e passe o cursor no rótulo abreviado.
+3. Alterne entre os temas claro e escuro e repita o hover.
+
+**Esperado** — o tooltip do gráfico horizontal acompanha o cursor sem atraso intencional. O fundo e o texto ficam legíveis nos dois temas. O texto permanece completo e pertence ao rótulo sob o cursor mesmo com pouco espaço ou com dois gráficos juntos.
+
+### AX65-03 — Linha, Combo e Visualizer
+
+**Pré-requisito** — consulta de categorias disponível e permissão para editar o dashboard de teste.
+
+1. Abra **Visualização → Linha** (ícone de linha com pontos). Na engrenagem, use **Dados → Eixo X → categoria** e **Eixo Y → valor**. Confira os rótulos e os tooltips dos pontos.
+2. Troque para **Visualização → Combo**. Em **Dados → Eixo Y**, use **Adicionar outra série** para incluir `outra`, se ela ainda estiver ausente. Nos **três pontos** ao lado de cada série, ajuste **Tipo de exibição** para barra em `valor` e linha em `outra`. Confira a legenda e passe por um ponto e uma barra.
+3. No dashboard, clique no lápis para editar, passe o cursor sobre o card e abra **Editar visualização** ou **Visualizar de outra maneira** para acessar o Visualizer. Confira o mesmo eixo e experimente uma ação de clique do gráfico, se disponível.
+
+**Esperado** — os eixos encurtam o rótulo e mostram seu texto completo no hover. As séries e seus valores continuam distintos. Quando houver ação de clique, ela usa a categoria original.
+
+### AX65-04 — Datas e formatação numérica
+
+**Pré-requisito** — perguntas de teste com uma data ou um número como dimensão e uma métrica distinta. No Sample Database, pode usar **Orders → Resumir → Contagem por Created At (mês)** para datas e **Products → Resumir → Contagem por Price** para dimensões numéricas. Desative a discretização de Price se estiver ativa.
+
+1. Na pergunta temporal, escolha **Linha**, confira o eixo de datas e passe o mouse sobre um rótulo.
+2. Na pergunta numérica, abra a engrenagem da visualização e vá a **Dados → Eixo X**. Clique nos **três pontos** ao lado de `Price` e use **Estilo → Moeda** ou personalize a unidade. Observe o eixo e seu tooltip.
+3. Confira a escala e os números no eixo da métrica em ambos.
+
+**Esperado** — datas, moeda e unidades mantêm o formato configurado. O tooltip conserva o valor completo de um rótulo abreviado. O eixo da métrica continua com sua formatação própria.
+
+### AX65-05 — Exportações
+
+**Pré-requisito** — perguntas salvas com as categorias de teste. Para PDF, use um dashboard contendo o gráfico de Barras e o horizontal.
+
+1. Na pergunta, clique no ícone **Fazer download de resultados** e escolha CSV ou JSON. Confira as categorias e os valores.
+2. Exporte a imagem PNG de um gráfico, se a opção estiver disponível.
+3. No dashboard, procure **Baixar como PDF** nos controles do topo, se a opção estiver habilitada no ambiente.
+
+**Esperado** — os dados exportados incluem `departamento regional norte` e `departamento regional sul` por extenso com os valores originais. PNG e PDF mostram os rótulos abreviados e legíveis.
+
+### Validação técnica do lote 7
+
+Passaram 98 suítes Jest, com 1.004 testes aprovados e um ignorado pela suíte. A cobertura inclui opções cartesianas, gráfico horizontal, interação do tooltip, Visualizer e renderização estática. A suíte de cores de séries ficou fora da repetição após três divergências entre as expectativas da paleta oficial e as cores SP já presentes na fundação. A checagem global de tipos permanece pendente.
+
+O usuário confirmou os cinco cenários no smoke manual local em 02/12/2026. O retorno de AX65-05 registra a aprovação do cenário de exportação no escopo exercitado. A confirmação individual de CSV, JSON, PNG e PDF fica pendente.
+
+### Retorno do lote 7
+
+Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Indique os subcenários ou formatos conferidos se o teste for parcial. BoxPlot, Área, Dispersão, Cascata e assinaturas por e-mail ficam sem aceite manual específico neste lote.
+
+```text
+AX65-01:
+AX65-02:
+AX65-03:
+AX65-04:
+AX65-05:
+```

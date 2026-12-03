@@ -7,4 +7,5 @@ export type ColumnFormatter = (value: any, column: DatasetColumn) => string;
 export type ChartTicksFormatters = {
   xTickFormatter: ValueFormatter;
   yTickFormatter: ValueFormatter;
+  yTickTitleCase?: boolean;
 };

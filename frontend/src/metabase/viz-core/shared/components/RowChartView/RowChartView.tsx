@@ -32,6 +32,7 @@ export interface RowChartViewProps<TDatum> {
     bar?: BarData<TDatum, SeriesInfo>,
   ) => string;
   yTickFormatter: (value: StringLike) => string;
+  yTickDisplayFormatter: (value: StringLike) => string;
   xTickFormatter: (value: NumberLike) => string;
   xTicks: number[];
   goal: {
@@ -52,6 +53,10 @@ export interface RowChartViewProps<TDatum> {
   style?: React.CSSProperties;
   hoveredData?: HoveredData | null;
   measureTextWidth?: TextWidthMeasurer;
+  renderAxisLabel?: (
+    label: string,
+    target: React.ReactElement,
+  ) => React.ReactNode;
   onHover?: (
     event: React.MouseEvent<Element>,
     bar: BarData<TDatum, SeriesInfo> | null,
@@ -74,6 +79,7 @@ const RowChartView = <TDatum,>({
   margin,
   labelsFormatter,
   yTickFormatter,
+  yTickDisplayFormatter,
   xTickFormatter,
   xTicks,
   labelledSeries,
@@ -87,6 +93,7 @@ const RowChartView = <TDatum,>({
   measureTextWidth,
   onHover,
   onClick,
+  renderAxisLabel,
 }: RowChartViewProps<TDatum>) => {
   const innerBarScale = isStacked
     ? null
@@ -99,7 +106,7 @@ const RowChartView = <TDatum,>({
 
   const ellipsifiedYTickFormatter = React.useMemo(() => {
     if (!measureTextWidth || !width) {
-      return yTickFormatter;
+      return yTickDisplayFormatter;
     }
 
     // Calculate the maximum allowed width for y-axis labels (50% of chart width)
@@ -107,7 +114,7 @@ const RowChartView = <TDatum,>({
       margin.left - (yLabel ? theme.axis.label.size * 2 : 0);
 
     return (value: StringLike) => {
-      const originalText = yTickFormatter(value);
+      const originalText = yTickDisplayFormatter(value);
       return truncateText(
         originalText,
         maxLabelWidth,
@@ -122,7 +129,7 @@ const RowChartView = <TDatum,>({
     yLabel,
     theme.axis.label.size,
     theme.axis.ticks,
-    yTickFormatter,
+    yTickDisplayFormatter,
   ]);
 
   return (
@@ -240,6 +247,21 @@ const RowChartView = <TDatum,>({
           }}
           labelOffset={margin.left - theme.axis.label.size}
           tickFormat={ellipsifiedYTickFormatter}
+          tickComponent={({
+            formattedValue,
+            "aria-label": fullLabel,
+            ...props
+          }) => {
+            const target = (
+              <g role="img" aria-label={fullLabel}>
+                {!renderAxisLabel && <title>{fullLabel}</title>}
+                <Text {...props}>{formattedValue}</Text>
+              </g>
+            );
+            return renderAxisLabel
+              ? renderAxisLabel(String(fullLabel ?? ""), target)
+              : target;
+          }}
           hideAxisLine={!hasYAxis}
           hideTicks
           tickValues={hasYAxis ? undefined : []}
@@ -247,9 +269,10 @@ const RowChartView = <TDatum,>({
           scale={yScale}
           stroke={theme.axis.color}
           tickStroke={theme.axis.color}
-          tickLabelProps={() => ({
+          tickLabelProps={(value) => ({
+            "aria-label": yTickFormatter(value),
             fill: theme.axis.ticks.color,
-            fontFamily: theme.dataLabels.family,
+            fontFamily: theme.axis.ticks.family,
             fontSize: theme.axis.ticks.size,
             fontWeight: theme.axis.ticks.weight,
             textAnchor: "end",

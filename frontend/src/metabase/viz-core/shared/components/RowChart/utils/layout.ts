@@ -21,7 +21,7 @@ export const getMaxWidth = (
     ...formattedYTicks.map((tick) =>
       measureTextWidth(tick, {
         size: `${ticksFont.size}px`,
-        family: "Lato",
+        family: ticksFont.family,
         weight: String(ticksFont.weight ?? 400),
       }),
     ),
