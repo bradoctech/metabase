@@ -82,3 +82,15 @@ No gráfico horizontal, a aplicação usa tooltip flutuante com os tokens de con
 Passaram 98 suítes e 1.004 testes Jest, com um ignorado pela suíte. Uma execução ampliada encontrou três divergências em `viz-core/lib/settings/series.unit.spec.ts`: a suíte espera cores da paleta oficial, enquanto o código já usa os tokens SP da fundação. A repetição de eixos, tooltips, Visualizer e renderização estática foi executada sem essa suíte. Oxlint, Oxfmt e `git diff --check` passaram. A checagem global de tipos e o build de produção permanecem pendentes. [Smoke de eixos e tooltips](../smoke-tests/saopaulov65-smoke.md#lote-7--eixos-e-tooltips-dos-gráficos)
 
 O usuário confirmou o aceite manual local em 02/12/2026 para AX65-01 a AX65-05. A exportação recebeu aceite no escopo exercitado, com formatos testados não discriminados.
+
+## Lote 8 — Paleta SP nos gráficos e no Visualizer
+
+Os seletores de séries, fatias, faixas do Número, formatação condicional sólida, bases dos mapas e série cartesiana **Outros** usam as 30 posições da paleta SP. A ordem e os tons repetidos seguem a v64. Os campos do Visualizer reutilizam o seletor de cores dos gráficos. Os gradientes semânticos da Tabela e os algoritmos de escala dos mapas mantêm seu comportamento.
+
+Uma escolha SP é armazenada como cor fixa. Configurações existentes com referências `accent` continuam resolvendo pelo tema. A composição das configurações do dashboard descarta a referência herdada quando o card sobrescreve explicitamente a cor com um hexadecimal sem nome. Se o card alterar apenas o título ou outro atributo, a referência herdada é preservada. O estado próprio de uma visualização salva pelo Visualizer permanece associado ao card.
+
+Os três testes de cores de séries sinalizados na leva de eixos e um teste de memoização de Pizza ainda usavam valores oficiais. As expectativas agora usam as cores da fundação SP, com as mesmas verificações de resolução de cor e memoização. A checagem global de tipos e o build de produção permanecem pendentes. [Smoke da paleta SP](../smoke-tests/saopaulov65-smoke.md#lote-8--paleta-sp-nos-gráficos-e-no-visualizer)
+
+Em 03/12/2026, passaram 62 suítes Jest e 585 testes, com um ignorado pela suíte. A regressão incluiu os seletores, a serialização de uma cor fixa no card, as referências herdadas, o Visualizer e a renderização estática. Oxlint, Oxfmt e `git diff --check` passaram.
+
+O usuário aprovou PA65-01 a PA65-09 em 03/12/2026 no escopo exercitado. A pergunta foi editada pelo menu do card e a cor local pelo Visualizer em modo de edição do dashboard, conforme o fluxo da v65 para Barra. O usuário confirmou exportações PNG e PDF. A série cartesiana **Outros** ficou sem confirmação específica. A revisão de incorporação é a frente seguinte.

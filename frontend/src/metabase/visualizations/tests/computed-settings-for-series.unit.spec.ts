@@ -270,7 +270,7 @@ describe("computed settings for series", () => {
       );
       expect(modifiedSettings["pie.rows"]).toEqual([
         {
-          color: "#88BF4D",
+          color: "#FF161F",
           defaultColor: true,
           enabled: true,
           hidden: false,

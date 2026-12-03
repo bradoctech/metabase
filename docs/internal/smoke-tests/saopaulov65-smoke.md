@@ -633,3 +633,137 @@ AX65-03:
 AX65-04:
 AX65-05:
 ```
+
+## Lote 8 — Paleta SP nos gráficos e no Visualizer
+
+Reutilize a [consulta de categorias do lote 7](#lote-7--eixos-e-tooltips-dos-gráficos), com `categoria`, `valor` e `outra`. Use a engrenagem ao lado de **Visualização** para abrir as configurações da pergunta. Nos seletores de cores fixas, a paleta SP tem 30 posições, incluindo os tons repetidos da referência.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| PA65-01 | Cores de duas séries no gráfico de Barra | OK — confirmado pelo usuário em 03/12/2026 |
+| PA65-02 | Persistência na pergunta aberta pelo dashboard | OK — confirmado em 03/12/2026 pelo menu do card. Alteração local exercitada em PA65-03 |
+| PA65-03 | Cor local no Visualizer depois de recarregar | OK — confirmado pelo usuário em 03/12/2026, no mesmo percurso de PA65-02 |
+| PA65-04 | Paleta por fatia e agrupamento no gráfico de Pizza | OK — confirmado pelo usuário em 03/12/2026 |
+| PA65-05 | Cores por faixa no Número | OK — confirmado pelo usuário em 03/12/2026 |
+| PA65-06 | Formatação condicional em tabela | OK — confirmado pelo usuário em 03/12/2026 |
+| PA65-07 | Escala do mapa de regiões | OK — confirmado pelo usuário em 03/12/2026 |
+| PA65-08 | Temas, gráfico estreito e série Outros cartesiana | OK — confirmado pelo usuário em 03/12/2026 no escopo exercitado. Série Outros sem confirmação específica |
+| PA65-09 | Cores nas exportações | OK — PNG e PDF confirmados pelo usuário em 03/12/2026 |
+
+Em 03/12/2026, passaram 585 testes em 62 suítes Jest, incluindo a persistência da cor fixa após serialização e seu uso em renderização estática. Um teste foi ignorado pela suíte. O usuário aprovou os nove cenários no escopo exercitado, com PNG e PDF confirmados. O retorno de PA65-08 não discriminou a série cartesiana **Outros**.
+
+### Primeiro grupo — PA65-01 a PA65-05
+
+#### PA65-01 — Duas séries em Barra
+
+**Pré-requisito** — consulta de categorias executada e visualização **Barra** (barras verticais) selecionada.
+
+1. Abra a **engrenagem → Dados**. Deixe `categoria` em **Eixo X**. Em **Eixo Y**, deixe `valor` e clique em **Adicionar outra série** para incluir `outra` se necessário.
+2. Clique na amostra de cor ao lado de `valor`. Confira as 30 posições e escolha o vermelho SP. Abra a amostra de `outra` e escolha um azul ou verde.
+3. Confira os dois nomes na legenda e os valores no tooltip das barras. Salve a pergunta na coleção de teste.
+
+**Esperado** — o mesmo seletor aparece nas duas séries. Cada série usa a cor escolhida e mantém a categoria, o nome e o valor.
+
+#### PA65-02 — Salvar e reabrir uma cor fixa
+
+**Pré-requisito** — pergunta de Barra salva e adicionada a um dashboard de teste como card da pergunta original.
+
+1. No dashboard em modo de visualização, abra **… → Editar pergunta** no card.
+2. Na pergunta, abra **engrenagem → Dados** e confira ou altere as cores. Salve a pergunta, recarregue e confirme a seleção.
+3. Volte ao dashboard e confira o card da pergunta. Use PA65-03 para testar uma cor própria do card pelo Visualizer.
+
+**Esperado** — as cores da pergunta persistem ao reabrir. O card da pergunta exibe essas cores quando segue a visualização original.
+
+**Aceite** — o usuário editou a pergunta pelo menu **… do card → Editar pergunta**. No card de Barra, a v65 oferece **Visualize de outra maneira** para a edição local de cores em modo de edição do dashboard. A engrenagem legada aparece somente nos tipos de card elegíveis fora dessa integração com o Visualizer. O teste pelo Visualizer confirmou PA65-03. A substituição de um `accent` herdado por uma cor fixa na composição das configurações do card tem cobertura automatizada.
+
+#### PA65-03 — Cor local do Visualizer
+
+**Pré-requisito** — dashboard de teste editável com uma pergunta de Barra.
+
+1. No dashboard, clique no lápis. Passe o mouse sobre o card e abra **Visualize de outra maneira** ou **Editar visualização**.
+2. Na configuração do gráfico no Visualizer, localize as séries em **Dados** e use a amostra de cor de uma série para escolher um tom SP diferente do da pergunta.
+3. Aplique a visualização, salve o dashboard e recarregue a página. Reabra o Visualizer do card.
+
+**Esperado** — a cor fixa aparece no card depois de recarregar e no Visualizer ao reabrir. O visual salvo no dashboard pode ter outra cor que a pergunta-fonte. Os valores e as séries permanecem corretos.
+
+#### PA65-04 — Fatias da Pizza
+
+**Pré-requisito** — cópia da consulta de categorias aberta como **Pizza**, em **engrenagem → Dados**.
+
+1. Selecione `categoria` e `valor` como as colunas para os nomes e os valores das fatias.
+2. Na lista de fatias, clique na amostra de cor de duas categorias e escolha dois tons SP. Salve e recarregue a pergunta.
+3. Na engrenagem, abra **Exibição → Porcentagem mínima de porção** e aumente para 20% para exercitar o agrupamento, caso o controle esteja disponível.
+
+**Esperado** — as fatias editadas mantêm as cores selecionadas. O agrupamento continua aparecendo na legenda quando ativado. O agrupamento **Outros** da Pizza usa a cor padrão do gráfico.
+
+#### PA65-05 — Cores condicionais no Número
+
+**Pré-requisito** — execute `SELECT 25 AS valor;` no Sample Database e escolha **Número**.
+
+1. Abra a **engrenagem → Cores condicionais → Adicione um intervalo**. Use limites que incluam 25, por exemplo de 0 a 30, e escolha a cor pela amostra da faixa.
+2. Adicione uma segunda faixa, confira que recebe uma cor válida e remova-a. Mantenha a primeira faixa e salve a pergunta.
+3. Recarregue e confira a cor do número e os limites da faixa.
+
+**Esperado** — a faixa oferece a paleta SP, a cor aparece no Número para o valor coberto e os limites permanecem salvos.
+
+**Retorno do primeiro grupo**
+
+```text
+PA65-01:
+PA65-02:
+PA65-03:
+PA65-04:
+PA65-05:
+```
+
+### Segundo grupo — PA65-06 a PA65-09
+
+#### PA65-06 — Formatação condicional em Tabela
+
+**Pré-requisito** — consulta de categorias aberta como **Tabela**.
+
+1. Abra **engrenagem → Formatação condicional → Adicionar uma regra** e selecione a coluna `valor`.
+2. Escolha **Cor única → Maior que**, digite **15** e clique na amostra de cor para escolher um tom SP. Confira as células ou linhas que atendem à condição e salve a regra.
+3. Abra outra regra em **Gama de cores** e confira as opções de gradiente.
+
+**Esperado** — a regra sólida oferece a paleta SP e destaca os valores 20 e 30. Os gradientes semânticos continuam disponíveis.
+
+#### PA65-07 — Mapa de regiões
+
+**Pré-requisito** — pergunta compatível com mapa, como **People → Resumir → Contagem por State** no Sample Database.
+
+1. Em **Visualização → Mapa**, abra a engrenagem. Em **Tipo de mapa**, escolha **Mapa da região**. Selecione **United States** como mapa, **State** como campo de região e a **Contagem** como campo de métrica.
+2. Na configuração de **Cor**, escolha outra base SP e confira a legenda e as regiões.
+3. Salve, recarregue e confira um tooltip de região.
+
+**Esperado** — o mapa usa uma escala derivada da base escolhida e a mantém ao recarregar. Região e total exibidos continuam corretos.
+
+#### PA65-08 — Temas, espaço e outras séries
+
+**Pré-requisito** — dashboard com card de cor fixa e pergunta cartesiana com categorias suficientes para testar agrupamento de séries, se disponível.
+
+1. No dashboard, alternando tema claro e escuro, confira a cor fixa salva e a legibilidade do seletor em um card estreito.
+2. Na pergunta cartesiana, confira o seletor em **Linha**, **Área**, **Combo** ou no gráfico horizontal, conforme as opções disponíveis.
+3. Se uma pergunta existente já mostrar **Outros** nas configurações de séries cartesianas, altere a amostra ao lado dele. A v65 mantém ocultos os controles de limite de categorias. Se **Outros** estiver indisponível, registre esse subcenário como não exercitado.
+
+**Esperado** — a troca de tema mantém a cor fixa. Os seletores aplicáveis exibem as cores SP e o grupo **Outros** cartesiano usa a cor escolhida. Indique as visualizações e os subcenários exercitados.
+
+#### PA65-09 — Exportações e cores
+
+**Pré-requisito** — pergunta e dashboard salvos com pelo menos uma cor SP personalizada.
+
+1. Na pergunta, clique no ícone **Fazer download de resultados** e escolha **PNG**, se disponível. Abra a imagem e confira a cor da série.
+2. No dashboard, use **Baixar como PDF**, se disponível, e compare com a cor do card antes da exportação.
+
+**Esperado** — as saídas disponíveis preservam as cores escolhidas, nomes e valores. Informe quais formatos foram conferidos.
+
+**Retorno do segundo grupo**
+
+```text
+PA65-06:
+PA65-07:
+PA65-08:
+PA65-09:
+```
+
+Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Informe a etapa ou o formato indisponível em cenários parciais.

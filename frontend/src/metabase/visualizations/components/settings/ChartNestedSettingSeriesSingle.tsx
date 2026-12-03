@@ -3,7 +3,7 @@ import cx from "classnames";
 import { ColorSelector } from "metabase/common/components/ColorSelector";
 import CS from "metabase/css/core/index.css";
 import { TextInputBlurChange } from "metabase/ui";
-import { getNamedAccentColors } from "metabase/ui/colors/groups";
+import { SP_PALETTE_COLORS } from "metabase/ui/colors/constants/accent-colors";
 import type { SingleSeries, VisualizationSettings } from "metabase-types/api";
 
 export interface ChartNestedSettingsSeriesSingleProps {
@@ -41,7 +41,7 @@ const ChartNestedSettingsSeriesSingle = ({
         <ColorSelector
           withinPortal={false}
           value={computedSettings.color}
-          colors={getNamedAccentColors()}
+          colors={SP_PALETTE_COLORS}
           onChange={(hexValue, colorName) =>
             onChangeObjectSettings(object, {
               color: hexValue,

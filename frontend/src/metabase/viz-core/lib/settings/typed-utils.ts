@@ -36,6 +36,19 @@ export function mergeSettings(
           getIn(first, [key, nestedKey]) || {},
           getIn(second, [key, nestedKey]) || {},
         );
+        const seriesOverride =
+          key === "series_settings"
+            ? second.series_settings?.[nestedKey]
+            : undefined;
+        // A fixed series color replaces its inherited palette reference too.
+        // undefined names disappear during JSON serialization, so merging must
+        // not resurrect the card's name and override the dashcard's chosen hex.
+        if (
+          typeof seriesOverride?.color === "string" &&
+          seriesOverride.color_name == null
+        ) {
+          delete merged[key]?.[nestedKey]?.color_name;
+        }
       }
     }
   }
