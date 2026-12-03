@@ -94,3 +94,30 @@ Os três testes de cores de séries sinalizados na leva de eixos e um teste de m
 Em 03/12/2026, passaram 62 suítes Jest e 585 testes, com um ignorado pela suíte. A regressão incluiu os seletores, a serialização de uma cor fixa no card, as referências herdadas, o Visualizer e a renderização estática. Oxlint, Oxfmt e `git diff --check` passaram.
 
 O usuário aprovou PA65-01 a PA65-09 em 03/12/2026 no escopo exercitado. A pergunta foi editada pelo menu do card e a cor local pelo Visualizer em modo de edição do dashboard, conforme o fluxo da v65 para Barra. O usuário confirmou exportações PNG e PDF. A série cartesiana **Outros** ficou sem confirmação específica. A revisão de incorporação é a frente seguinte.
+
+## Revisão de incorporação — v64 para v65
+
+A revisão usa a tag oficial `v0.65.7.4` e o checkout `saopaulov65` após o lote de paletas. Os caminhos de configuração e validação no backend de incorporação conferidos seguem a base oficial. A revisão da implantação depende das flags efetivas e das incorporações usadas no ambiente de destino. Os manifestos SP de implantação com esses valores não estavam disponíveis no checkout.
+
+Em 03/12/2026, o usuário confirmou Saturno como ambiente interno de testes da v64, no prefixo `/dashboards/`. A tela **Sobre** mostra `v0.64.1-SAOPAULO`, data de build `2026-11-28` e hash `db90651`. O hash corresponde ao commit `db90651975e5f34589a5da95f3af15973b166ab5` da `saopaulov64`. [Ambiente Saturno](https://dev.saturno.aisolutions.tec.br/dashboards/)
+
+No Saturno, a captura mostra incorporações de convidado desabilitadas. O usuário relatou compartilhamento público habilitado com listas vazias. O inventário não identificou um embed ativo para comparar nesse ambiente. A tela da v64 oculta a lista de embeds publicados quando a opção de convidado está desligada, portanto o cadastro histórico de embeds segue sem confirmação. O estado das flags de deploy e o tipo do banco de aplicação também seguem sem confirmação. A busca local encontrou somente os bancos de teste da v65, e o usuário informou que ainda não foi preparada uma cópia da v64.
+
+O ambiente do cliente é acessível à equipe via VDI. O levantamento do Saturno cobre apenas o ambiente interno. As configurações e integrações efetivamente usadas pelo cliente precisam ser verificadas em sua homologação. A revisão de código e o inventário interno permitem seguir com as outras customizações enquanto a validação de migração aguarda uma cópia isolada.
+
+| Configuração observada | Comportamento na v65 | Conferência antes da homologação |
+| --- | --- | --- |
+| `MB_ENABLE_EMBEDDING_SIMPLE` ou `MB_ENABLE_EMBEDDING_STATIC`, sem configuração explícita de modular | A v65 usa o valor efetivo das duas opções antigas como fallback. Uma delas habilitada mantém o modo modular habilitado. | Conferir o efeito na cópia da v64 com a mesma configuração inicial. |
+| `MB_ENABLE_EMBEDDING_MODULAR` junto de `MB_ENABLE_EMBEDDING`, `MB_ENABLE_EMBEDDING_SIMPLE` ou `MB_ENABLE_EMBEDDING_STATIC` | O backend recusa a inicialização, inclusive se uma variável conflitante estiver definida como `false`. | Ao adotar a nova flag, retirar as variáveis que ela substitui da configuração de teste. |
+| `MB_ENABLE_EMBEDDING` atualmente em uso | A flag antiga pode propagar o valor para SDK, full-app e estática na inicialização. | Ao desmembrá-la, conferir a necessidade de modular, SDK React e full-app separadamente, de acordo com as integrações ativas. |
+| `MB_ENABLE_EMBEDDING_SDK` e `MB_ENABLE_EMBEDDING_INTERACTIVE` | São opções independentes e podem coexistir com `MB_ENABLE_EMBEDDING_MODULAR`. | Conferir permissões, SSO e origens dos modos em uso. Para origens, a variável antiga `MB_EMBEDDING_APP_ORIGIN` conflita com as opções específicas `MB_EMBEDDING_APP_ORIGINS_SDK` e `MB_EMBEDDING_APP_ORIGINS_INTERACTIVE`. |
+| Configuração explícita de modular em ambiente ou na aplicação | O valor explícito prevalece sobre o fallback legado, respeitando a precedência normal das configurações. | Comparar o valor efetivo no ambiente de teste e o resultado de abrir as incorporações. |
+| Links públicos | Os endpoints de inventário público usam a opção de compartilhamento público. | Inventariar e testar separadamente quando houver link público em uso. |
+
+A lista de perguntas e dashboards publicados permanece acessível ao administrador mesmo com incorporação modular desligada. A abertura para o visitante é uma verificação distinta. A validação em cópia isolada deve preservar as referências dos recursos, as configurações de parâmetros e a chave usada para assinar os embeds durante a comparação. A cópia deve usar a configuração de rede, autenticação e integrações prevista para o ambiente isolado.
+
+**Dados para fechar a revisão:** fonte de configuração da implantação e estados das flags de incorporação, modos efetivamente usados, quantidade de perguntas e dashboards publicados por modo e disponibilidade de uma cópia do banco de aplicação v64 com o mesmo engine. O inventário pode usar IDs ou títulos internos, sem registrar chaves, cookies, JWTs ou URLs assinadas.
+
+O [roteiro de validação](../smoke-tests/saopaulov65-smoke.md#revisão-de-incorporação) separa inventário, inicialização com configuração legada, troca para a flag modular e abertura a partir das aplicações hospedeiras. A execução depende da cópia isolada e fica pendente até ela estar disponível.
+
+Em 03/12/2026, a regressão do frontend passou com 157 testes em 26 suítes, incluindo o Hub de incorporação, seus controles de Segurança e os componentes de perguntas e dashboards públicos ou incorporados. O backend passou com 22 testes e 139 asserções em H2 em memória e porta efêmera. A cobertura inclui o fallback legado, o conflito de flags, a listagem de publicações, os tipos de embed legado e guest e a execução autorizada ou bloqueada de uma consulta de dashboard incorporado.

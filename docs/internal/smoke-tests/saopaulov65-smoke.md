@@ -767,3 +767,63 @@ PA65-09:
 ```
 
 Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Informe a etapa ou o formato indisponível em cenários parciais.
+
+## Revisão de incorporação
+
+Use uma cópia isolada do banco de aplicação da v64 e as aplicações hospedeiras de teste dos modos em uso. Mantenha o ambiente de origem disponível para levantar a referência. Registre somente IDs ou títulos internos, modos, estados das flags e resultados. O [registro da revisão](../atualizacao-metabase-sp/reaplicacao-saopaulov65.md#revisão-de-incorporação--v64-para-v65) descreve a matriz de configurações.
+
+| ID | Cenário | Estado |
+| --- | --- | --- |
+| EMB65-01 | Inventário na v64 | Parcial — versão e estado visível no Admin do Saturno confirmados. Flags de deploy, embeds cadastrados e ambiente do cliente pendentes |
+| EMB65-02 | Migração da cópia e configuração legada | Pendente de cópia isolada da v64 |
+| EMB65-03 | Troca para a configuração modular | Pendente de cópia isolada da v64 |
+| EMB65-04 | Incorporações publicadas nas aplicações hospedeiras | Pendente de ambiente isolado e exemplos ativos. Nenhum exemplo ativo foi identificado no Saturno |
+
+### EMB65-01 — Inventário na v64
+
+**Pré-requisito** — administrador ou inventário sanitizado do ambiente de referência, com as flags efetivas da implantação.
+
+1. No Saturno, abra **Admin → Incorporação**. Veja os métodos habilitados. Em **Incorporações de convidado**, se houver uma aba separada, confira **Incorporações publicadas**. A lista na v64 depende do estado da opção de convidado. Registre se ela estiver indisponível.
+2. Abra **Admin → Configuração → Compartilhamento público**. Registre se está habilitado e, quando as listas estiverem disponíveis, a quantidade de perguntas e dashboards compartilhados.
+3. Para cada modo em uso, anote um exemplo representativo, se houver, e se ele abre e executa na página hospedeira. Para completar o inventário, confirme com a equipe que publicou a instância quais flags foram definidas no deploy e qual é o tipo do banco de aplicação.
+
+**Esperado** — a referência identifica os modos e recursos a comparar depois do upgrade. Este levantamento é de leitura e pode ser iniciado antes da cópia do banco. [Incorporação na v64](https://dev.saturno.aisolutions.tec.br/dashboards/admin/embedding) · [Compartilhamento público na v64](https://dev.saturno.aisolutions.tec.br/dashboards/admin/settings/public-sharing)
+
+**Retorno de 03/12/2026** — no Saturno, a tela **Sobre** mostrou `v0.64.1-SAOPAULO`, criada em 28/11/2026, hash `db90651`. A captura de **Incorporação** mostrou o modo convidado desabilitado. O usuário informou que o compartilhamento público está habilitado, com listas vazias. A v64 oculta a lista de embeds publicados quando o modo convidado está desligado. O ambiente do cliente, acessível via VDI, ainda precisa de inventário próprio.
+
+### EMB65-02 — Migração com as configurações legadas
+
+**Pré-requisito** — cópia isolada do banco de aplicação da v64, com a configuração de referência e a revisão da v65 a validar.
+
+1. Inicie a v65 apontada para a cópia. Mantenha a configuração de incorporação da v64 nessa primeira subida.
+2. Confira o fim das migrações e a inicialização. Compare a configuração efetiva de incorporação modular.
+3. No Hub de incorporação da v65, consulte **Segurança** e compare as incorporações de convidado publicadas com o inventário. Compare links públicos separadamente onde houver.
+
+**Esperado** — subida e migrações concluídas. A lista de recursos publicados corresponde à referência no escopo da cópia.
+
+### EMB65-03 — Adotar a flag modular
+
+**Pré-requisito** — cópia isolada validada em EMB65-02 e relação dos modos efetivamente usados.
+
+1. Ajuste a configuração de teste para usar `MB_ENABLE_EMBEDDING_MODULAR` conforme os modos em uso. Remova da configuração de teste `MB_ENABLE_EMBEDDING`, `MB_ENABLE_EMBEDDING_SIMPLE` e `MB_ENABLE_EMBEDDING_STATIC` quando adotar a nova flag.
+2. Mantenha ou configure SDK React e full-app conforme o inventário. Confira também as origens e a autenticação desses modos.
+3. Reinicie a instância isolada e confira o estado de cada modo na v65.
+
+**Esperado** — inicialização concluída sem conflito de flags. Os modos ativos correspondem ao inventário.
+
+### EMB65-04 — Abrir incorporações existentes
+
+**Pré-requisito** — exemplos representativos de EMB65-01 acessíveis nas páginas hospedeiras de teste, apontadas para a instância isolada.
+
+1. Abra uma pergunta e um dashboard publicados de cada modo em uso, conforme disponível.
+2. Confira carregamento, consultas, filtros e parâmetros bloqueados de um embed assinado. Em SDK React ou full-app, confira autenticação e autorização pelo perfil previsto.
+3. Registre os modos exercitados e o resultado por exemplo.
+
+**Esperado** — as incorporações existentes abrem na página hospedeira, executam as consultas e preservam as permissões e os parâmetros definidos.
+
+```text
+EMB65-01:
+EMB65-02:
+EMB65-03:
+EMB65-04:
+```
