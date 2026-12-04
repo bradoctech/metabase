@@ -1,5 +1,7 @@
 import { modalRoute } from "metabase/common/components/ModalRoute";
-import { Route } from "metabase/router";
+import { Route, redirect } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
+import * as Urls from "metabase/urls";
 
 import { PythonTransformsUpsellModal } from "./upsells/PythonTransformsUpsellModal";
 
@@ -42,6 +44,15 @@ export function getPythonTransformsRoutes() {
 }
 
 export function getPythonUpsellRoutes() {
+  if (!SP_COMMERCIAL_POLICY.showUpsells) {
+    return (
+      <>
+        <Route path="library/:path" element={redirect(Urls.transformList())} />
+        <Route path="new/python" element={redirect(Urls.transformList())} />
+      </>
+    );
+  }
+
   return (
     // Render upsell modal on python transforms routes if feature is not enabled
     <Route path="" lazy={transformListPage}>

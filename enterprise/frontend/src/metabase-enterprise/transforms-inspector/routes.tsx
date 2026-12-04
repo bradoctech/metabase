@@ -1,4 +1,6 @@
-import { Route } from "metabase/router";
+import { Route, redirect } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
+import * as Urls from "metabase/urls";
 
 /**
  * These pages register no prefetch, unlike the other pages that were split.
@@ -25,6 +27,19 @@ const transformInspectorUpsellPage = () =>
   }));
 
 export function getInspectorUpsellRoutes() {
+  if (!SP_COMMERCIAL_POLICY.showUpsells) {
+    const transformPath = `${Urls.transformList()}/:transformId`;
+    return (
+      <>
+        <Route path=":transformId/inspect" element={redirect(transformPath)} />
+        <Route
+          path=":transformId/inspect/:lensId"
+          element={redirect(transformPath)}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       <Route path=":transformId/inspect" lazy={transformInspectorUpsellPage} />

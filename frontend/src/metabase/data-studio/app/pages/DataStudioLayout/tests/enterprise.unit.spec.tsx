@@ -3,6 +3,7 @@ import fetchMock from "fetch-mock";
 
 import { screen, waitFor, within } from "__support__/ui";
 import { reinitialize } from "metabase/plugins";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockDirtyCardEntity,
   createMockDirtyTransformEntity,
@@ -24,6 +25,7 @@ describe("DataStudioLayout", () => {
 
   describe("Remote sync button", () => {
     it("should show Remote sync button when git settings is visible", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup({ remoteSyncEnabled: false });
 
       await waitFor(() => {
@@ -319,6 +321,7 @@ describe("DataStudioLayout", () => {
     });
 
     it("shows Data apps as an upsell without the data-apps feature", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup({ ...DEFAULT_EE_SETTINGS, enterprisePlugins });
 
       const dataAppsTab = await screen.findByRole("link", {

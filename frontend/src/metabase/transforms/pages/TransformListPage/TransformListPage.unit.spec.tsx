@@ -14,6 +14,7 @@ import {
   waitForLoaderToBeRemoved,
 } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import type { TokenFeatures } from "metabase-types/api";
 import { createMockTokenFeatures } from "metabase-types/api/mocks";
 
@@ -77,6 +78,7 @@ async function setup({ tokenFeatures = {} }: SetupOpts = {}) {
 
 describe("TransformListPage", () => {
   describe("Python library row visibility", () => {
+    afterEach(() => jest.restoreAllMocks());
     it("does not show the Python library row on OSS", async () => {
       await setup({ tokenFeatures: {} });
 
@@ -89,7 +91,14 @@ describe("TransformListPage", () => {
       expect(screen.getByText("Python library")).toBeInTheDocument();
     });
 
+    it("hides the Python library offer on SP even on a paid plan", async () => {
+      await setup({ tokenFeatures: { advanced_permissions: true } });
+
+      expect(screen.queryByText("Python library")).not.toBeInTheDocument();
+    });
+
     it("shows the Python library row on a paid plan without the transforms-python feature (upsell)", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       await setup({ tokenFeatures: { advanced_permissions: true } });
 
       expect(screen.getByText("Python library")).toBeInTheDocument();

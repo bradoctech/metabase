@@ -4,11 +4,13 @@ import { LoadingAndErrorWrapper } from "metabase/common/components/LoadingAndErr
 import { usePageTitle } from "metabase/hooks/use-page-title";
 import { PLUGIN_TRANSFORMS } from "metabase/plugins";
 import { useSelector } from "metabase/redux";
-import { Outlet } from "metabase/router";
+import { Outlet, redirect } from "metabase/router";
 import { useSetting } from "metabase/settings";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { useTransformSupportedDbs } from "metabase/transforms/hooks/use-transform-supported-dbs";
 import { EnableTransformsPage } from "metabase/transforms/pages/EnableTransformsPage/EnableTransformsPage";
 import { getShouldShowTransformsUpsell } from "metabase/transforms/selectors";
+import * as Urls from "metabase/urls";
 
 import { SectionLayout } from "../../components/SectionLayout";
 
@@ -23,7 +25,11 @@ export function TransformsSectionLayout() {
     useTransformSupportedDbs();
 
   if (shouldShowUpsell) {
-    return <PLUGIN_TRANSFORMS.TransformsUpsellPage />;
+    return SP_COMMERCIAL_POLICY.showUpsells ? (
+      <PLUGIN_TRANSFORMS.TransformsUpsellPage />
+    ) : (
+      redirect(Urls.dataStudioGuide())
+    );
   } else if (!isTransformsSetupComplete && !isHosted) {
     return <EnableTransformsPage />;
   }

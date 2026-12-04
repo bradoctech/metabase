@@ -1,5 +1,7 @@
 import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
+import { PLUGIN_MONITOR } from "metabase/plugins";
+import * as Urls from "metabase/urls";
 import {
   createMockTokenFeatures,
   createMockUser,
@@ -14,6 +16,7 @@ import {
   canAccessMonitor,
   canAccessMonitoringTools,
   canAccessSessionManagement,
+  getMonitorInitialPath,
 } from "./selectors";
 
 jest.mock("metabase/utils/iframe", () => ({
@@ -43,6 +46,8 @@ describe("canAccessMonitor", () => {
     isWithinIframe.mockReturnValue(false);
   });
 
+  afterEach(() => jest.restoreAllMocks());
+
   it("returns false when in embedding iframe", () => {
     isWithinIframe.mockReturnValue(true);
     const state = createMockState({
@@ -63,8 +68,21 @@ describe("canAccessMonitor", () => {
     expect(canAccessMonitor(state)).toBe(true);
   });
 
-  it("returns true when user is analyst", () => {
-    expect(canAccessMonitor(createAnalystState())).toBe(true);
+  it("hides Monitor for an analyst without enabled diagnostics", () => {
+    expect(canAccessMonitor(createAnalystState())).toBe(false);
+  });
+
+  it("opens an analyst's licensed diagnostics, preferring dependencies", () => {
+    jest.replaceProperty(PLUGIN_MONITOR, "isContentDiagnosticsEnabled", true);
+    const state = createAnalystState();
+    expect(getMonitorInitialPath(state)).toBe(Urls.contentDiagnostics());
+
+    jest.replaceProperty(
+      PLUGIN_MONITOR,
+      "isDependencyDiagnosticsEnabled",
+      true,
+    );
+    expect(getMonitorInitialPath(state)).toBe(Urls.dependencyDiagnostics());
   });
 
   it("returns false for an analyst whose plan lost the feature", () => {

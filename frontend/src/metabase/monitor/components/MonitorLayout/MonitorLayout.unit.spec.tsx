@@ -10,8 +10,14 @@ import {
 import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen, waitFor, within } from "__support__/ui";
-import { PLUGIN_DATA_APPS, reinitialize } from "metabase/plugins";
+import {
+  PLUGIN_DATA_APPS,
+  PLUGIN_MONITOR,
+  PLUGIN_MONITOR_TOOLS,
+  reinitialize,
+} from "metabase/plugins";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import * as Urls from "metabase/urls";
 import type { TokenFeatures } from "metabase-types/api";
 import {
@@ -96,6 +102,13 @@ const setup = ({
   children = <div data-testid="content">{"Content"}</div>,
 }: SetupOpts = {}) => {
   PLUGIN_DATA_APPS.isEnabled = hasDataApps;
+  PLUGIN_MONITOR.isDependencyDiagnosticsEnabled = !!tokenFeatures?.dependencies;
+  PLUGIN_MONITOR.isContentDiagnosticsEnabled =
+    !!tokenFeatures?.content_diagnostics;
+  PLUGIN_MONITOR.isApiKeyUsageEnabled = !!tokenFeatures?.audit_app;
+  PLUGIN_MONITOR.isSessionManagementEnabled =
+    !!tokenFeatures?.["session-management"];
+  PLUGIN_MONITOR_TOOLS.COMPONENT = tokenFeatures?.audit_app ? () => null : null;
   const settings = mockSettings({
     "token-features": createMockTokenFeatures(tokenFeatures),
     "ai-features-enabled?": aiFeaturesEnabled,
@@ -142,8 +155,27 @@ const CONTENT_MANAGEMENT_GROUP = "Content management";
 const LOGS_AND_ACTIVITY_GROUP = "Logs and activity";
 
 describe("MonitorLayout", () => {
+  beforeEach(() =>
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true),
+  );
   afterEach(() => {
+    jest.restoreAllMocks();
     reinitialize();
+  });
+
+  it("shows the SP logo and background tasks while hiding offers", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", false);
+    setup();
+
+    const nav = within(await screen.findByTestId("monitor-nav"));
+    expect(nav.getByTestId("main-logo")).toBeVisible();
+    expect(nav.getByRole("link", { name: "Background tasks" })).toBeVisible();
+    expect(
+      nav.queryByRole("link", { name: "Dependency diagnostics" }),
+    ).not.toBeInTheDocument();
+    expect(
+      nav.queryByRole("link", { name: "Session management" }),
+    ).not.toBeInTheDocument();
   });
 
   it("groups the sections under static headings with a link for each Monitor section", async () => {

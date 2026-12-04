@@ -1,6 +1,7 @@
 import { P, match } from "ts-pattern";
 import { t } from "ttag";
 
+import { LogoIcon } from "metabase/common/components/LogoIcon";
 import { useHasTokenFeature } from "metabase/common/hooks";
 import {
   type MonitorSection,
@@ -21,7 +22,11 @@ import {
   AreaTab,
   AreaTabGroup,
 } from "metabase/nav/components/AreaLayout";
-import { PLUGIN_DATA_APPS } from "metabase/plugins";
+import {
+  PLUGIN_DATA_APPS,
+  PLUGIN_MONITOR,
+  PLUGIN_MONITOR_TOOLS,
+} from "metabase/plugins";
 import { useSelector } from "metabase/redux";
 import { Outlet, useLocation } from "metabase/router";
 import { FixedSizeIcon, Flex } from "metabase/ui";
@@ -94,13 +99,8 @@ export function MonitorLayout() {
   const isNavbarOpened = _isNavbarOpened !== false;
 
   const { pathname } = useLocation();
-  const hasDependenciesFeature = useHasTokenFeature("dependencies");
-  const hasContentDiagnosticsFeature = useHasTokenFeature(
-    "content_diagnostics",
-  );
   const hasAuditAppFeature = useHasTokenFeature("audit_app");
   const hasAiControlsFeature = useHasTokenFeature("ai_controls");
-  const hasSessionManagementFeature = useHasTokenFeature("session-management");
   const canAccessDependencyDiagnosticsPage = useSelector(
     canAccessDependencyDiagnostics,
   );
@@ -137,7 +137,7 @@ export function MonitorLayout() {
               to={Urls.dependencyDiagnostics()}
               isSelected={activeSection === "diagnostics"}
               showLabel={isNavbarOpened}
-              isGated={!hasDependenciesFeature}
+              isGated={!PLUGIN_MONITOR.isDependencyDiagnosticsEnabled}
               onClick={() => trackMonitorSectionClicked("diagnostics")}
             />
           )}
@@ -148,7 +148,7 @@ export function MonitorLayout() {
               to={Urls.contentDiagnostics()}
               isSelected={activeSection === "content-diagnostics"}
               showLabel={isNavbarOpened}
-              isGated={!hasContentDiagnosticsFeature}
+              isGated={!PLUGIN_MONITOR.isContentDiagnosticsEnabled}
               onClick={() => trackMonitorSectionClicked("content-diagnostics")}
             />
           )}
@@ -159,7 +159,7 @@ export function MonitorLayout() {
               to={Urls.monitorErroringQuestions()}
               isSelected={activeSection === "erroring-questions"}
               showLabel={isNavbarOpened}
-              isGated={!hasAuditAppFeature}
+              isGated={!PLUGIN_MONITOR_TOOLS.COMPONENT}
               onClick={() => trackMonitorSectionClicked("erroring-questions")}
             />
           )}
@@ -220,7 +220,7 @@ export function MonitorLayout() {
               to={Urls.monitorSessions()}
               isSelected={activeSection === "session-management"}
               showLabel={isNavbarOpened}
-              isGated={!hasSessionManagementFeature}
+              isGated={!PLUGIN_MONITOR.isSessionManagementEnabled}
               onClick={() => trackMonitorSectionClicked("session-management")}
             />
           )}
@@ -231,7 +231,7 @@ export function MonitorLayout() {
               to={Urls.monitorApiKeyUsage()}
               isSelected={activeSection === "api-key-usage"}
               showLabel={isNavbarOpened}
-              isGated={!hasAuditAppFeature}
+              isGated={!PLUGIN_MONITOR.isApiKeyUsageEnabled}
               onClick={() => trackMonitorSectionClicked("api-key-usage")}
             />
           )}
@@ -297,7 +297,8 @@ export function MonitorLayout() {
 
   return (
     <AreaLayout
-      logo={
+      logo={<LogoIcon width={32} height={32} />}
+      headerControls={
         <Flex
           bdrs="50%"
           bg="background_surface-brand-subtle"

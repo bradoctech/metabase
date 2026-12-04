@@ -8,8 +8,14 @@ import {
   screen,
   waitFor,
 } from "__support__/ui";
-import { PLUGIN_AUDIT, PLUGIN_DATA_APPS, reinitialize } from "metabase/plugins";
+import {
+  PLUGIN_AUDIT,
+  PLUGIN_DATA_APPS,
+  PLUGIN_MONITOR,
+  reinitialize,
+} from "metabase/plugins";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import * as Urls from "metabase/urls";
 import type { TokenFeatures } from "metabase-types/api";
 import {
@@ -26,6 +32,7 @@ type MonitorGuard =
   | "CanAccessContentDiagnostics"
   | "CanAccessMonitoringTools"
   | "CanAccessAlertsManagement"
+  | "CanAccessApiKeyUsage"
   | "CanAccessSessionManagement"
   | "CanAccessAiAuditing";
 
@@ -54,6 +61,7 @@ jest.mock("./route-guards", () => {
     CanAccessContentDiagnostics: stubGuard("CanAccessContentDiagnostics"),
     CanAccessMonitoringTools: stubGuard("CanAccessMonitoringTools"),
     CanAccessAlertsManagement: stubGuard("CanAccessAlertsManagement"),
+    CanAccessApiKeyUsage: stubGuard("CanAccessApiKeyUsage"),
     CanAccessSessionManagement: stubGuard("CanAccessSessionManagement"),
     CanAccessAiAuditing: stubGuard("CanAccessAiAuditing"),
   };
@@ -243,6 +251,7 @@ const enableAiAuditingRoutes = () => {
 
 describe("monitor routes", () => {
   afterEach(() => {
+    jest.restoreAllMocks();
     reinitialize();
     mockDeniedGuards.clear();
     hasPremiumFeature.mockReturnValue(true);
@@ -263,8 +272,26 @@ describe("monitor routes", () => {
   });
 
   describe("getMonitorRoutes", () => {
+    it.each([
+      "/monitor",
+      "/monitor/dependency-diagnostics/broken",
+      "/monitor/content-diagnostics/stale",
+      "/monitor/errors",
+      "/monitor/api-key-usage",
+      "/monitor/sessions",
+    ])(
+      "opens tasks from %s in SP without licensed diagnostics",
+      async (initialRoute) => {
+        const { router } = setup({ initialRoute });
+
+        expect(await screen.findByTestId("task-list-page")).toBeVisible();
+        expect(router?.location.pathname).toBe(Urls.monitorTasksList());
+      },
+    );
+
     describe("OSS (Dependency Diagnostics disabled)", () => {
       it("renders the upsell at /monitor/dependency-diagnostics", async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         setup({ initialRoute: "/monitor/dependency-diagnostics" });
 
         expect(await screen.findByText(UPSELL_TITLE)).toBeInTheDocument();
@@ -274,6 +301,7 @@ describe("monitor routes", () => {
       });
 
       it("renders the upsell for child paths (e.g. /broken)", async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         setup({ initialRoute: "/monitor/dependency-diagnostics/broken" });
 
         expect(await screen.findByText(UPSELL_TITLE)).toBeInTheDocument();
@@ -283,6 +311,7 @@ describe("monitor routes", () => {
 
     describe("OSS (Content Diagnostics disabled)", () => {
       it("renders the upsell for content diagnostics child paths", async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         setup({ initialRoute: "/monitor/content-diagnostics/stale" });
 
         expect(
@@ -361,6 +390,7 @@ describe("monitor routes", () => {
       };
 
       it("shows the upsell to an admin whose token lacks the feature", async () => {
+        jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
         setupSessionManagement({ hasFeature: false });
 
         setup({ initialRoute: Urls.monitorSessions() });
@@ -409,7 +439,8 @@ describe("monitor routes", () => {
     });
 
     describe("index redirect (/monitor)", () => {
-      it("sends analysts to dependency diagnostics", async () => {
+      it("sends analysts to enabled dependency diagnostics", async () => {
+        PLUGIN_MONITOR.isDependencyDiagnosticsEnabled = true;
         const { router } = setup({
           initialRoute: "/monitor",
           user: createMockUser({
@@ -599,6 +630,7 @@ describe("monitor routes", () => {
     );
 
     it("renders the Erroring questions upsell at /monitor/errors without the audit_app feature", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup({ initialRoute: "/monitor/errors" });
 
       expect(await screen.findByTestId("errors-upsell")).toBeInTheDocument();
@@ -643,7 +675,7 @@ describe("monitor routes", () => {
       ["/admin/tools/jobs/sync", "jobs-page"],
       ["/admin/tools/logs", "logs-page"],
       ["/admin/tools/logs/levels", "logs-page"],
-      ["/admin/tools/errors", "errors-upsell"],
+      ["/admin/tools/errors", "task-list-page"],
       ["/admin/tools/model-caching", "model-persistence-log-page"],
       ["/admin/tools/model-caching/9", "model-persistence-log-page"],
       ["/admin/tools/notifications", "notifications-page"],
@@ -657,7 +689,7 @@ describe("monitor routes", () => {
     it("redirects the legacy /admin/tools index into the Monitor space", async () => {
       setup({ initialRoute: "/admin/tools" });
 
-      expect(await screen.findByText(UPSELL_TITLE)).toBeInTheDocument();
+      expect(await screen.findByTestId("task-list-page")).toBeInTheDocument();
     });
   });
 });

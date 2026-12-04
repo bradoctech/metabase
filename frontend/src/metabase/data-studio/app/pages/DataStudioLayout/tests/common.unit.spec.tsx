@@ -1,6 +1,7 @@
 import fetchMock from "fetch-mock";
 
 import { screen, waitFor, within } from "__support__/ui";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import * as Urls from "metabase/urls";
 
 import { setup } from "./setup";
@@ -17,6 +18,20 @@ describe("DataStudioLayout", () => {
   });
 
   describe("sidebar rendering", () => {
+    it("shows the SP logo and omits groups that contain only offers", async () => {
+      setup();
+
+      const nav = within(await screen.findByTestId("data-studio-nav"));
+      expect(nav.getByTestId("main-logo")).toHaveAttribute(
+        "src",
+        expect.stringContaining("app/assets/img/logo.svg"),
+      );
+      expect(nav.getByRole("link", { name: "Glossary" })).toBeVisible();
+      expect(
+        nav.queryByRole("region", { name: "Tools" }),
+      ).not.toBeInTheDocument();
+    });
+
     it("should render the sidebar with navigation tabs", async () => {
       setup({ remoteSyncBranch: "main" });
 
@@ -28,7 +43,10 @@ describe("DataStudioLayout", () => {
     });
 
     it("should render the library tabs", async () => {
-      setup({ remoteSyncBranch: "main" });
+      setup({
+        enterprisePlugins: ["library"],
+        tokenFeatures: { library: true },
+      });
 
       const nav = await screen.findByTestId("data-studio-nav");
       for (const label of [
@@ -150,6 +168,7 @@ describe("DataStudioLayout", () => {
 
   describe("data apps tab", () => {
     it("shows Data apps as an upsell for admins", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup();
 
       const dataAppsTab = await screen.findByRole("link", {

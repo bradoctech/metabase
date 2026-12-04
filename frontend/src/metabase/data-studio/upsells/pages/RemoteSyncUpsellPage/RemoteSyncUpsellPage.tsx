@@ -9,13 +9,16 @@ import { DATA_STUDIO_UPGRADE_URL } from "metabase/common/components/upsells/cons
 import { DataStudioBreadcrumbs } from "metabase/common/data-studio/components/DataStudioBreadcrumbs";
 import { PaneHeader } from "metabase/common/data-studio/components/PaneHeader";
 import { useSelector } from "metabase/redux";
+import { redirect } from "metabase/router";
 import { getApplicationName } from "metabase/selectors/whitelabel";
+import { withSpCommercialPolicy } from "metabase/sp/with-commercial-policy";
 import { Stack } from "metabase/ui";
+import * as Urls from "metabase/urls";
 
 const CAMPAIGN = "remote-sync";
 const LOCATION = "data-studio-remote-sync";
 
-export function RemoteSyncUpsellPage() {
+function RemoteSyncUpsellPageUpstream() {
   const applicationName = useSelector(getApplicationName);
   const { onClick: upgradeOnClick, url: upgradeUrl } = useUpgradeAction({
     url: DATA_STUDIO_UPGRADE_URL,
@@ -47,3 +50,8 @@ export function RemoteSyncUpsellPage() {
     </DottedBackground>
   );
 }
+
+export const RemoteSyncUpsellPage = withSpCommercialPolicy(
+  RemoteSyncUpsellPageUpstream,
+  redirect(Urls.dataStudioGuide()),
+);

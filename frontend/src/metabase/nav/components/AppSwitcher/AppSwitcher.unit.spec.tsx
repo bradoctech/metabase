@@ -9,7 +9,9 @@ import {
 } from "__support__/state";
 import { renderWithProviders, screen, waitFor, within } from "__support__/ui";
 import { dayjs } from "metabase/dayjs";
+import { PLUGIN_MONITOR } from "metabase/plugins";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import type { HelpLinkSetting, TokenFeatures } from "metabase-types/api";
 import {
   createMockMetabaseInfo,
@@ -260,7 +262,12 @@ describe("ProfileLink", () => {
       );
     });
 
-    it("should show data studio and monitor for analysts when advanced-permissions is available", async () => {
+    it("should show data studio and monitor for entitled analysts with enabled diagnostics", async () => {
+      jest.replaceProperty(
+        PLUGIN_MONITOR,
+        "isDependencyDiagnosticsEnabled",
+        true,
+      );
       await setup({
         isAnalyst: true,
         tokenFeatures: { advanced_permissions: true },
@@ -325,6 +332,14 @@ describe("ProfileLink", () => {
     });
 
     describe("help link", () => {
+      beforeEach(() =>
+        jest.replaceProperty(
+          SP_COMMERCIAL_POLICY,
+          "showExternalHelpLinks",
+          true,
+        ),
+      );
+      afterEach(() => jest.restoreAllMocks());
       describe("when the setting is set to hidden", () => {
         it("should return not be visible", async () => {
           await setup({

@@ -47035,3 +47035,18 @@ msgstr "Incorpore painéis e perguntas do Metabase ao seu aplicativo com a incor
 #: frontend/src/metabase/embedding/settings/EmbeddingSecretKeyWidget.tsx
 msgid "Secret key for guest embeds"
 msgstr "Chave secreta para incorporações de convidados"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppListPage/DataAppListEmptyState/DataAppListEmptyState.tsx
+#: enterprise/frontend/src/metabase-enterprise/dependencies/utils.ts
+#: frontend/src/metabase/admin/databases/components/DatabaseDataActionsSection/DataActionsSection/DataActionsSection.tsx
+#: frontend/src/metabase/admin/databases/components/DatabaseDataActionsSection/DatabaseDataActionsSection.tsx
+#: frontend/src/metabase/common/components/DataActionCollectionName.tsx
+#: frontend/src/metabase/common/components/Pickers/EntityPicker/hooks/utils.ts
+#: frontend/src/metabase/data-studio/actions/components/ActionHeader/ActionHeader.tsx
+#: frontend/src/metabase/data-studio/actions/pages/ActionListPage/ActionListPage.tsx
+#: frontend/src/metabase/data-studio/actions/pages/ArchivedActionListPage/ArchivedActionListPage.tsx
+#: frontend/src/metabase/data-studio/actions/pages/NewActionPage/NewActionPage.tsx
+#: frontend/src/metabase/data-studio/app/pages/ActionsSectionLayout/ActionsSectionLayout.tsx
+#: frontend/src/metabase/data-studio/app/pages/DataStudioLayout/DataStudioLayout.tsx
+msgid "Data actions"
+msgstr "Ações de dados"

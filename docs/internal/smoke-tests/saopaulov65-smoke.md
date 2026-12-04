@@ -968,3 +968,127 @@ TS65-09:
 ```
 
 Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Identifique o trecho pendente em cenários parciais. Testes de envio SMTP, autenticação LDAP real, upload completo, licenças e integração publicada dependem do ambiente. Data Studio, Monitor e transformações terão roteiro próprio.
+
+## Lote 10 — Estúdio de dados, Monitor e transformações
+
+Use a instância local da `saopaulov65` com as alterações recompiladas. Os cinco primeiros cenários podem ser feitos com a configuração local atual. Anote variações de acesso por usuário e licença.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| EM65-01 | Brasão e navegação do Estúdio de dados | OK em 04/12/2026, incluindo o reteste do rótulo **Ações de dados**. |
+| EM65-02 | Páginas comerciais do Estúdio de dados | OK em 04/12/2026. |
+| EM65-03 | Marca e ferramentas do Monitor | OK em 04/12/2026. Captura adicional confirma a abertura dos detalhes de uma tarefa. |
+| EM65-04 | Usuário comum e rotas diretas | OK em 04/12/2026. |
+| EM65-05 | Configuração e estado de transformações | OK em 04/12/2026 para a tela de ativação com o aviso de banco incompatível. Lista, menu de criação, editor e execução sem exercício. |
+| EM65-06 | Lista e editor de transformação com banco elegível | Não exercitado. Transformações seguem desativadas na instância local. Adiado para homologação com banco isolado gravável. |
+| EM65-07 | Analista e usuário com permissão de monitoramento | Não exercitado. Sem conta analista ativa na instância local. Perfis de analista e de monitoramento delegado ficam para homologação. |
+| EM65-08 | Diagnósticos e Python habilitados por licença | Validação completa não exercitada. A captura cobre o detalhe de uma tarefa do Monitor, registrado em EM65-03. Os recursos licenciados ficam para homologação. |
+
+### Primeiro grupo — EM65-01 a EM65-05
+
+#### EM65-01 — Estúdio de dados
+
+**Pré-requisito** — conta administradora local.
+
+1. No seletor de áreas, abra **Estúdio de dados** e confira o brasão no topo da barra lateral.
+2. Clique em **Guia**, **Dados conectados** e **Glossário**. Recolha a barra pelo botão ao lado do brasão. Depois passe o mouse sobre o brasão e expanda novamente.
+3. Passe o mouse em um item e use **Tab** para navegar. Confira a distinção entre item ativo e foco de teclado. Se puder alternar o tema no ambiente local, confira claro e escuro.
+4. Volte ao **App principal** pelo seletor de áreas.
+
+**Esperado** — marca SP e controles acessíveis. O destaque usa o padrão do menu SP no tema ativo, com ícone na cor da marca e texto legível. A barra recolhida conserva os atalhos disponíveis.
+
+**Reteste de pt-BR** — com uma conta em Português (Brasil), reinicie o backend após a regeneração do catálogo e recarregue a página. Abra o Estúdio de dados e confira **Ações de dados** em **Biblioteca**. Clique no link e confirme o mesmo nome no título da página.
+
+**Resultado do reteste** — OK em 04/12/2026, conforme retorno do usuário.
+
+#### EM65-02 — Rotas sem recurso no Estúdio de dados
+
+**Pré-requisito** — administrador local sem Biblioteca, dependências, visualizador de esquema ou sincronização remota habilitados.
+
+1. Abra o Estúdio de dados. Confira os links funcionais de **Biblioteca**, como **Glossário** e **Snippets de SQL**. Procure o grupo **Ferramentas** quando os dois recursos desse grupo estiverem indisponíveis.
+2. Abra `/data-studio/dependencies`, `/data-studio/schema-viewer`, `/data-studio/library` e `/data-studio/git-sync` uma por vez no endereço local.
+3. Anote o endereço final de qualquer rota que se comportar de modo diferente.
+
+**Esperado** — o grupo formado apenas por ofertas fica oculto. As rotas dos recursos indisponíveis terminam em `/data-studio/guide` e o Guia abre normalmente. Um recurso licenciado ativo continua acessível conforme as permissões.
+
+#### EM65-03 — Monitor
+
+**Pré-requisito** — administrador local sem diagnóstico premium.
+
+1. No seletor de áreas, entre em **Monitor**. Confira se abre **Tarefas em segundo plano** e se o brasão e o ícone do Monitor aparecem no cabeçalho lateral.
+2. Abra **Jobs agendados**, **Logs do aplicativo** e **Gerenciamento de alertas**. Recolha a barra e expanda novamente.
+3. Abra diretamente `/monitor/dependency-diagnostics` e `/monitor/errors`. Confira a página final de cada endereço.
+
+**Esperado** — a navegação funcional abre suas telas, inclusive quando a lista estiver vazia. As duas rotas de recursos indisponíveis redirecionam para as tarefas do Monitor. Os controles de navegação continuam acessíveis.
+
+**Evidência adicional em 04/12/2026** — detalhes da tarefa `classify-tables` do Sample Database abriram no Monitor com status **Sucesso**, detalhes em JSON e registros visíveis.
+
+#### EM65-04 — Usuário comum
+
+**Pré-requisito** — conta de teste existente sem papel de administrador ou analista e sem permissão de monitoramento, modelagem ou transformações.
+
+1. Abra uma janela privativa e entre com a conta comum.
+2. Abra o seletor de áreas e confira a visibilidade de **Estúdio de dados** e **Monitor**.
+3. Abra `/data-studio/guide`, `/monitor` e `/monitor/tasks` diretamente.
+
+**Esperado** — as duas entradas estão ocultas e as três URLs apresentam acesso negado. Se faltar a conta de teste, marque o cenário como não exercitado.
+
+#### EM65-05 — Transformações no ambiente local
+
+**Pré-requisito** — administrador local. O cenário cobre o estado que a instância já tem.
+
+1. No Estúdio de dados, abra **Transformação de dados** ou acesse `/data-studio/transforms`.
+2. Se aparecer a tela de ativação ou o aviso de banco incompatível, confira o conteúdo e volte pelo **Guia**. Deixe a configuração no estado atual.
+3. Se a lista já estiver disponível, abra **Novo** e confira **Consulta SQL**. Sem o recurso Python, confira a ausência de **Script Python**, biblioteca Python e ofertas. Feche o menu.
+
+**Esperado** — a tela funcional de ativação, conexão necessária ou lista corresponde à instância. A opção SQL fica disponível na lista quando o perfil permite criar. Informe qual estado apareceu. Editor e execução ficam para EM65-06.
+
+**Resultado em 04/12/2026** — captura com **Ativar transformações** e **Nenhuma conexão de banco de dados compatível**. As verificações que exigem banco gravável permanecem em EM65-06.
+
+```yaml
+EM65-01:
+EM65-02:
+EM65-03:
+EM65-04:
+EM65-05:
+```
+
+### Segundo grupo — EM65-06 a EM65-08
+
+#### EM65-06 — Lista, editor e execução
+
+**Pré-requisito** — banco de teste isolado compatível com transformações, com escrita no esquema de teste, recurso habilitado e perfil autorizado.
+
+1. No Estúdio de dados, abra **Transformação de dados → Novo → Consulta SQL**. Selecione o banco isolado e confira se o editor abre.
+2. Crie uma transformação de teste que lê uma tabela de teste e grava o resultado em uma nova tabela no esquema isolado. Execute manualmente e confira a tabela criada e a execução na aba **Execuções**.
+3. Com uma conta sem permissão para transformar nesse banco, verifique que as ações de edição e execução ficam indisponíveis.
+
+**Esperado** — SQL, gravação, estado da execução e permissão por perfil funcionam. Registre separadamente a abertura do editor e a execução efetiva.
+
+#### EM65-07 — Analista e monitoramento delegado
+
+**Pré-requisito** — conta analista e conta com permissão explícita de monitoramento, sem administração.
+
+1. Entre como analista. Abra os recursos do Estúdio de dados disponíveis ao perfil. Se houver diagnóstico habilitado, acesse o Monitor pelo seletor.
+2. Entre com a conta de monitoramento. Abra o Monitor e confira **Tarefas em segundo plano**, jobs e logs.
+3. Confira se **Gerenciamento de alertas**, sessões e uso de chaves de API continuam restritos ao administrador.
+
+**Esperado** — as entradas acompanham o que cada perfil consegue abrir e o Monitor inicia em uma seção disponível. A conta de monitoramento mantém as ferramentas concedidas.
+
+#### EM65-08 — Recursos licenciados
+
+**Pré-requisito** — instância de teste com licenças e plugins de diagnósticos, ferramentas do Estúdio de dados ou Python conforme o trecho. Para abrir o editor Python, use um banco compatível e perfil autorizado.
+
+1. Abra os diagnósticos habilitados pelo Monitor. Confira que o link da barra e a rota direta abrem a mesma ferramenta.
+2. Abra os recursos habilitados do Estúdio de dados, como Biblioteca, grafo de dependências ou visualizador de esquema.
+3. Com o direito a Python, confira **Script Python**, biblioteca e a aba de inspeção quando aplicável. Abra o editor sem publicar alterações.
+
+**Esperado** — funcionalidades habilitadas seguem as permissões oficiais de cada recurso e continuam acessíveis.
+
+```yaml
+EM65-06:
+EM65-07:
+EM65-08:
+```
+
+Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Identifique os trechos parciais.

@@ -3,6 +3,7 @@ import { setupCollectionByIdEndpoint } from "__support__/server-mocks";
 import { renderWithProviders, screen, within } from "__support__/ui";
 import { PLUGIN_TRANSFORMS_PYTHON } from "metabase/plugins";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import {
   createMockCollection,
   createMockTransform,
@@ -87,6 +88,7 @@ describe("TransformHeader", () => {
     });
 
     it("should show upsell gem when transforms-python is not enabled", () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setupEnterprisePlugins();
       setup();
 
@@ -99,6 +101,7 @@ describe("TransformHeader", () => {
     it("should not show upsell gem when transforms-python is enabled", () => {
       setupEnterprisePlugins();
       PLUGIN_TRANSFORMS_PYTHON.isEnabled = true;
+      PLUGIN_TRANSFORMS_PYTHON.shouldShowInspectTab = true;
 
       setup();
 

@@ -7,6 +7,7 @@ import { UpsellGem } from "metabase/common/components/upsells/components/UpsellG
 import { useHasTokenFeature } from "metabase/common/hooks";
 import { useSelector } from "metabase/redux";
 import { useNavigate } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import { useTransformPermissions } from "metabase/transforms/hooks/use-transform-permissions";
 import { getShouldShowPythonTransformsUpsell } from "metabase/transforms/selectors";
 import { Button, Center, Icon, Loader, Menu, Tooltip } from "metabase/ui";
@@ -35,7 +36,8 @@ export const CreateTransformMenu = () => {
     include_analytics: true,
   });
   const shouldShowPythonScriptOption =
-    hasPythonTransformsFeature || shouldShowPythonTransformsUpsell;
+    hasPythonTransformsFeature ||
+    (SP_COMMERCIAL_POLICY.showUpsells && shouldShowPythonTransformsUpsell);
   const { remoteSyncReadOnly } = useTransformPermissions();
 
   const handlePythonClick = () => {

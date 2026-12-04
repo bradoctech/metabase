@@ -6,7 +6,7 @@ import {
   lazyModalRouteElement,
   modalRoute,
 } from "metabase/common/components/ModalRoute";
-import { canAccessDependencyDiagnostics } from "metabase/common/monitor/selectors";
+import { getMonitorInitialPath } from "metabase/common/monitor/selectors";
 // From the file rather than the barrel beside it: the barrel also re-exports
 // the page this file loads lazily, so importing the modal through it would hold
 // the page in the initial bundle.
@@ -22,8 +22,8 @@ import {
   PLUGIN_MONITOR_TOOLS,
 } from "metabase/plugins";
 import { useSelector } from "metabase/redux";
-import type { State } from "metabase/redux/store";
 import { Navigate, Route, redirect } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import * as Urls from "metabase/urls";
 
 import {
@@ -39,8 +39,8 @@ import {
 
 /** Lands on the first Monitor section the user can access. */
 function MonitorIndexRedirect() {
-  const indexPath = useSelector(getMonitorIndexPath);
-  return <Navigate to={indexPath} replace />;
+  const indexPath = useSelector(getMonitorInitialPath);
+  return <Navigate to={indexPath ?? "/unauthorized"} replace />;
 }
 
 /**
@@ -176,9 +176,15 @@ export function getMonitorRoutes() {
           </Route>
           <Route
             path="errors"
-            element={createElement(
-              PLUGIN_MONITOR_TOOLS.COMPONENT || MonitorUpsell,
-            )}
+            element={
+              PLUGIN_MONITOR_TOOLS.COMPONENT ? (
+                createElement(PLUGIN_MONITOR_TOOLS.COMPONENT)
+              ) : SP_COMMERCIAL_POLICY.showUpsells ? (
+                <MonitorUpsell />
+              ) : (
+                redirect(Urls.monitor())
+              )
+            }
           />
           <Route path="model-persistence-log" lazy={modelPersistenceLogPage}>
             {modalRoute(":jobId", ModelPersistenceLogJobModal)}
@@ -230,14 +236,6 @@ export function getMonitorRoutes() {
       </Route>
     </Route>
   );
-}
-
-// Content diagnostics requires an additional feature token, so Tasks remains
-// the accessible fallback for users who lack dependency diagnostics access.
-function getMonitorIndexPath(state: State) {
-  return canAccessDependencyDiagnostics(state)
-    ? Urls.dependencyDiagnostics()
-    : Urls.monitorTasks();
 }
 
 /**

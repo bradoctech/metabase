@@ -3,7 +3,10 @@ import {
   getUserIsAdmin,
   getUserIsEntitledAnalyst,
 } from "metabase/current-user";
+import { PLUGIN_MONITOR } from "metabase/plugins";
 import type { State } from "metabase/redux/store";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
+import * as Urls from "metabase/urls";
 import { isWithinIframe } from "metabase/utils/iframe";
 
 function getUserHasMonitoringPermission(state: State) {
@@ -68,10 +71,25 @@ export function canAccessApiKeyUsage(state: State) {
 }
 
 export function canAccessMonitor(state: State) {
-  return (
-    canAccessDependencyDiagnostics(state) ||
-    canAccessContentDiagnostics(state) ||
-    canAccessMonitoringTools(state) ||
-    canAccessAiAuditing(state)
-  );
+  return getMonitorInitialPath(state) !== null;
+}
+
+export function getMonitorInitialPath(state: State): string | null {
+  if (
+    canAccessDependencyDiagnostics(state) &&
+    (PLUGIN_MONITOR.isDependencyDiagnosticsEnabled ||
+      SP_COMMERCIAL_POLICY.showUpsells)
+  ) {
+    return Urls.dependencyDiagnostics();
+  }
+  if (canAccessMonitoringTools(state)) {
+    return Urls.monitorTasks();
+  }
+  if (
+    canAccessContentDiagnostics(state) &&
+    PLUGIN_MONITOR.isContentDiagnosticsEnabled
+  ) {
+    return Urls.contentDiagnostics();
+  }
+  return null;
 }

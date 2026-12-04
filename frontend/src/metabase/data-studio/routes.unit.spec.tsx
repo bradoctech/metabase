@@ -6,6 +6,7 @@ import { createMockSettingsState, createMockState } from "__support__/state";
 import { act, renderWithProviders, screen } from "__support__/ui";
 import { delay } from "__support__/utils";
 import { Outlet, Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import * as Urls from "metabase/urls";
 import { defer } from "metabase/utils/promise";
 import { createMockUser } from "metabase-types/api/mocks";
@@ -17,6 +18,11 @@ import {
 } from "./routes";
 
 const Guard = () => null;
+
+jest.mock("./guide/pages/GuidePage/GuidePage", () => ({
+  GuidePage: () => <div data-testid="data-studio-guide" />,
+}));
+
 describe("data-studio routes", () => {
   it("resolves every page", async () => {
     const loaders = lazyLoaders(getDataStudioRoutes(Guard));
@@ -137,7 +143,10 @@ describe("Data Studio index redirect", () => {
 });
 
 describe("Data Studio data apps route", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("shows the data apps upsell to admins without the data apps plugin", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setupUserKeyValueEndpoints({
       namespace: "data_studio",
       key: "isNavbarOpened",
@@ -157,6 +166,40 @@ describe("Data Studio data apps route", () => {
       await screen.findByRole("heading", { name: "Build data apps" }),
     ).toBeInTheDocument();
   });
+});
+
+describe("Data Studio commercial routes in SP", () => {
+  it.each([
+    Urls.dataStudioLibrary(),
+    Urls.dependencyGraph(),
+    Urls.dataStudioSchemaViewer(),
+    Urls.dataStudioGitSync(),
+    Urls.dataStudioDataApps(),
+  ])(
+    "redirects %s to the guide when its plugin is unavailable",
+    async (initialRoute) => {
+      setupUserKeyValueEndpoints({
+        namespace: "data_studio",
+        key: "isNavbarOpened",
+        value: true,
+      });
+
+      const { router } = renderWithProviders(
+        <Route path="/">{getDataStudioRoutes(Outlet)}</Route>,
+        {
+          withRouter: true,
+          initialRoute,
+          storeInitialState: createMockState({
+            currentUser: createMockUser({ is_superuser: true }),
+            settings: createMockSettingsState({ "has-user-setup": true }),
+          }),
+        },
+      );
+
+      expect(await screen.findByTestId("data-studio-guide")).toBeVisible();
+      expect(router?.location.pathname).toBe(Urls.dataStudioGuide());
+    },
+  );
 });
 
 describe("Data Studio library redirects", () => {

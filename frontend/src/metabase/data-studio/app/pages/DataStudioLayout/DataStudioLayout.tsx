@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { t } from "ttag";
 
-import DataStudioLogo from "assets/img/data-studio-logo.svg";
+import { LogoIcon } from "metabase/common/components/LogoIcon";
 import { useHasTokenFeature } from "metabase/common/hooks";
 import {
   canAccessDataModel as canAccessDataModelSelector,
@@ -14,11 +14,20 @@ import {
   AreaTab,
   AreaTabGroup,
 } from "metabase/nav/components/AreaLayout";
-import { PLUGIN_DATA_APPS, PLUGIN_REMOTE_SYNC } from "metabase/plugins";
+import {
+  PLUGIN_DATA_APPS,
+  PLUGIN_DEPENDENCIES,
+  PLUGIN_LIBRARY,
+  PLUGIN_REMOTE_SYNC,
+  PLUGIN_SCHEMA_VIEWER,
+} from "metabase/plugins";
 import { useSelector } from "metabase/redux";
 import { Outlet, useLocation } from "metabase/router";
 import { useSetting } from "metabase/settings";
-import { canAccessTransforms as canAccessTransformsSelector } from "metabase/transforms/selectors";
+import {
+  canAccessTransforms as canAccessTransformsSelector,
+  getShouldShowTransformsUpsell,
+} from "metabase/transforms/selectors";
 import { Badge } from "metabase/ui";
 import * as Urls from "metabase/urls";
 
@@ -50,13 +59,11 @@ export function DataStudioLayout() {
     PLUGIN_REMOTE_SYNC.useHasGlossaryDirtyChanges();
   const [isGitSettingsOpen, setIsGitSettingsOpen] = useState(false);
 
-  const hasLibraryFeature = useHasTokenFeature("library");
-  const hasDependenciesFeature = useHasTokenFeature("dependencies");
-  const hasSchemaViewerFeature = useHasTokenFeature("schema-viewer");
   const hasRemoteSyncFeature = useHasTokenFeature("remote_sync");
 
   const isTransformsSetupComplete = useSetting("transforms-setup-complete");
   const areTransformsEnabled = useSetting("transforms-enabled");
+  const isTransformsUpsell = useSelector(getShouldShowTransformsUpsell);
 
   const canUseTransforms = canAccessTransforms && areTransformsEnabled;
   // if transform setup isn't complete, we still show transforms - that's where the upsell/enable pages are
@@ -92,6 +99,7 @@ export function DataStudioLayout() {
             to={Urls.transformList()}
             isSelected={currentTab === "transforms"}
             showLabel={isNavbarOpened}
+            isGated={isTransformsUpsell}
             rightSection={
               hasTransformDirtyChanges &&
               PLUGIN_REMOTE_SYNC.CollectionSyncStatusBadge ? (
@@ -109,7 +117,7 @@ export function DataStudioLayout() {
           to={Urls.dataStudioLibrary()}
           isSelected={currentTab === "library"}
           showLabel={isNavbarOpened}
-          isGated={!hasLibraryFeature}
+          isGated={!PLUGIN_LIBRARY.isEnabled}
           rightSection={
             hasDirtyChanges && PLUGIN_REMOTE_SYNC.CollectionSyncStatusBadge ? (
               <PLUGIN_REMOTE_SYNC.CollectionSyncStatusBadge />
@@ -179,7 +187,7 @@ export function DataStudioLayout() {
           to={Urls.dataStudioSchemaViewer()}
           isSelected={currentTab === "schema-viewer"}
           showLabel={isNavbarOpened}
-          isGated={!hasSchemaViewerFeature}
+          isGated={!PLUGIN_SCHEMA_VIEWER.isEnabled}
         />
         <AreaTab
           label={t`Dependency graph`}
@@ -187,7 +195,7 @@ export function DataStudioLayout() {
           to={Urls.dependencyGraph()}
           isSelected={currentTab === "dependencies"}
           showLabel={isNavbarOpened}
-          isGated={!hasDependenciesFeature}
+          isGated={!PLUGIN_DEPENDENCIES.isEnabled}
         />
       </AreaTabGroup>
     </>
@@ -230,15 +238,7 @@ export function DataStudioLayout() {
 
   return (
     <AreaLayout
-      logo={
-        <img
-          alt={t`Data Studio Logo`}
-          src={DataStudioLogo}
-          width={32}
-          height={32}
-          style={{ display: "block" }}
-        />
-      }
+      logo={<LogoIcon width={32} height={32} />}
       testId="data-studio-nav"
       isLoading={isLoadingNavbarKey}
       isNavbarOpened={isNavbarOpened}

@@ -1,5 +1,6 @@
 import { createMockSettingsState, createMockState } from "__support__/state";
 import { renderWithProviders, screen, waitFor } from "__support__/ui";
+import { PLUGIN_MONITOR } from "metabase/plugins";
 import { Route } from "metabase/router";
 import { parseSearchQuery } from "metabase/utils/browser";
 import type { TokenFeatures } from "metabase-types/api";
@@ -20,6 +21,7 @@ import {
 
 describe("monitor route-guards", () => {
   describe("CanAccessMonitor", () => {
+    afterEach(() => jest.restoreAllMocks());
     interface SetupOpts {
       currentUser?: ReturnType<typeof createMockUser>;
       tokenFeatures?: Partial<TokenFeatures>;
@@ -75,7 +77,12 @@ describe("monitor route-guards", () => {
       expect(router?.location.search).toBe("");
     });
 
-    it("renders for analysts", () => {
+    it("renders for an analyst with enabled diagnostics", () => {
+      jest.replaceProperty(
+        PLUGIN_MONITOR,
+        "isDependencyDiagnosticsEnabled",
+        true,
+      );
       setup({
         currentUser: createMockUser({
           is_data_analyst: true,

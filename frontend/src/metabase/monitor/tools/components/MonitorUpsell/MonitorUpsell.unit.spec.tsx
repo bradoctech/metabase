@@ -11,6 +11,7 @@ import {
 import { getMonitorRoutes } from "metabase/monitor/routes";
 import { reinitialize } from "metabase/plugins";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
 import * as Urls from "metabase/urls";
 import {
   createMockDataset,
@@ -66,10 +67,12 @@ const setup = ({ hasAuditApp }: { hasAuditApp: boolean }) => {
 
 describe("MonitorUpsell on the Erroring questions route", () => {
   afterEach(() => {
+    jest.restoreAllMocks();
     reinitialize();
   });
 
   it("shows the upsell instead of the erroring questions without the audit_app feature", async () => {
+    jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
     setup({ hasAuditApp: false });
 
     expect(

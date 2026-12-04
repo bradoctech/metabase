@@ -11,6 +11,8 @@ import { mockSettings } from "__support__/settings";
 import { createMockState } from "__support__/state";
 import { renderWithProviders, screen } from "__support__/ui";
 import { Route } from "metabase/router";
+import { SP_COMMERCIAL_POLICY } from "metabase/sp/commercial-policy";
+import * as Urls from "metabase/urls";
 import type { Database } from "metabase-types/api";
 import {
   COMMON_DATABASE_FEATURES,
@@ -91,9 +93,15 @@ const setup = ({
   const path = "/transforms";
 
   renderWithProviders(
-    <Route path={path} element={<TransformsSectionLayout />}>
-      <Route index element={<div>List of transforms</div>} />
-    </Route>,
+    <>
+      <Route path={path} element={<TransformsSectionLayout />}>
+        <Route index element={<div>List of transforms</div>} />
+      </Route>
+      <Route
+        path={Urls.dataStudioGuide()}
+        element={<div>Data Studio guide</div>}
+      />
+    </>,
     {
       storeInitialState: createMockState({
         settings,
@@ -155,17 +163,26 @@ describe("TransformSectionLayout", () => {
   });
 
   describe("Pro Hosted", () => {
+    afterEach(() => jest.restoreAllMocks());
     beforeEach(() => {
       setupStoreEECloudAddOnsEndpoint(5);
       setupStoreEEBillingEndpoint(5);
     });
 
+    it("opens the guide in SP when a hosted instance lacks the transforms feature", async () => {
+      setup({ isHosted: true, isStoreUser: true });
+
+      expect(await screen.findByText("Data Studio guide")).toBeVisible();
+    });
+
     it("should show you an upsell page if you are hosted and the transform feature is not present", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup({ isHosted: true, isStoreUser: true });
       await assertEnableScreen();
     });
 
     it("should show you an upsell page if you are hosted and the transform feature is not present, even when transforms are enabled on the instance", async () => {
+      jest.replaceProperty(SP_COMMERCIAL_POLICY, "showUpsells", true);
       setup({ isHosted: true, isStoreUser: true, transformsEnabled: true });
       await assertEnableScreen();
     });
