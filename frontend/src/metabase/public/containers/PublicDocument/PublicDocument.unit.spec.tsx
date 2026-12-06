@@ -261,29 +261,22 @@ describe("PublicDocument", () => {
     expect(screen.getByTestId("download-results-button")).toBeInTheDocument();
   });
 
-  it("shows the 'Powered by Metabase' link when embed branding is not hidden", async () => {
+  it("shows the Dashboards SP signature when embed branding is not hidden", async () => {
     setup({ content: CARD_CONTENT });
 
     expect(
       await within(await getDocumentContent()).findByText(PARAGRAPH_TEXT),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Powered by Metabase" }),
-    ).toHaveAttribute(
-      "href",
-      expect.stringContaining("https://www.metabase.com?"),
-    );
+    expect(screen.getByText("Dashboards SP")).toBeInTheDocument();
   });
 
-  it("hides the 'Powered by Metabase' link when embed branding is hidden", async () => {
+  it("hides the Dashboards SP signature when embed branding is hidden", async () => {
     setup({ content: CARD_CONTENT, hideEmbedBranding: true });
 
     expect(
       await within(await getDocumentContent()).findByText(PARAGRAPH_TEXT),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: "Powered by Metabase" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Dashboards SP")).not.toBeInTheDocument();
   });
 
   it.each([404, 400])(

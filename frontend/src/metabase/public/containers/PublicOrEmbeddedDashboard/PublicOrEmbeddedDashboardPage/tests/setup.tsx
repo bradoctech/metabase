@@ -52,7 +52,7 @@ export type SetupOpts = {
   extraDashcards?: DashboardCard[];
   /** Renders the static embed (`/embed/dashboard/:token`) or the public link (`/public/dashboard/:uuid`). */
   accessType?: "embed" | "public";
-  /** Shows the "Powered by Metabase" footer. The mock settings hide it by default. */
+  /** Shows the embedding signature. The mock settings hide it by default. */
   hasEmbedBranding?: boolean;
   /** Also serves the static embed endpoints under `/api/preview_embed`, as the embed preview requests them. */
   embedPreview?: boolean;

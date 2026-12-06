@@ -156,9 +156,7 @@ describe("PublicOrEmbeddedDashboardPage", () => {
     const grid = screen.getByTestId("dashboard-grid");
     expect(within(grid).getAllByTestId("dashcard")).toHaveLength(1);
     expect(within(grid).queryByText("Create row")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Powered by Metabase" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Dashboards SP")).toBeInTheDocument();
   });
 
   describe("timeline events", () => {

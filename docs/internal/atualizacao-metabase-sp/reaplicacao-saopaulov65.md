@@ -147,3 +147,18 @@ Transformações de instalação local mantêm as telas de ativação, de conex�
 Validação automatizada em 03/12/2026. Passaram 30 suítes e 380 testes na regressão direcionada, contando os resultados finais após os retestes. Oxlint, Oxfmt e `git diff --check` passaram. A checagem global de tipos e o build de produção seguem pendentes.
 
 Em 04/12/2026, o usuário aprovou EM65-01 a EM65-05 no escopo local, incluindo o reteste de **Ações de dados**. O Monitor abriu o detalhe da tarefa `classify-tables` do Sample Database com status **Sucesso**, JSON e registros. A tela de transformações mostrou a opção de ativação e o aviso de banco incompatível. O usuário adiou EM65-06 e EM65-07 para homologação. EM65-08 ficou sem validação completa dos recursos licenciados. O [roteiro do lote 10](../smoke-tests/saopaulov65-smoke.md#lote-10--estúdio-de-dados-monitor-e-transformações) registra a cobertura e os pré-requisitos de homologação.
+
+## Lote 11 — Assinatura institucional
+
+A referência da v64 é `a6408e29293` para os renderizadores e `d04e23af775` para o ajuste do painel de prévia. A reaplicação usa o brasão já distribuído pelo Dashboards SP e conserva as condições de visibilidade da v65 para incorporação e exportação.
+
+- A prévia, o rodapé público e o rodapé incorporado usam **Desenvolvido por**, brasão e nome em texto. O painel de configuração pode reduzir o iframe para acomodar a assinatura. O iframe da aplicação hospedeira conserva seu mínimo original.
+- PNG, cópia de gráfico e PDF no navegador usam **Feito com** e o brasão. Exportações com menos de 200 px de largura mantêm brasão e nome. O PDF do navegador remove a anotação externa na área de assinatura.
+- O PDF do servidor desenha o brasão em vetor e o nome em texto selecionável. O mesmo renderer atende anexos de assinaturas. Os corpos HTML de assinatura e alerta usam a imagem incorporada via CID. O Slack usa o arquivo do brasão nos blocos de assinatura e mantém o texto quando o upload da imagem falha.
+- A marca de cada fluxo respeita os controles existentes de branding. Links legítimos do conteúdo e do dashboard continuam disponíveis quando permitidos.
+
+A regressão de frontend passou com 18 suítes e 135 testes. No backend, 63 dos 64 testes de PDF, e-mail e Slack passaram, incluindo as verificações de assinatura. O teste `render-body-prometheus-metric-test` parou ao abrir a porta efêmera do Prometheus, bloqueada pelo sandbox. Oxlint, Oxfmt, Stylelint, cljfmt e `git diff --check` passaram.
+
+O [roteiro do lote 11](../smoke-tests/saopaulov65-smoke.md#lote-11--assinatura-institucional) separa PDFs do navegador e do servidor, incorporações e canais. Envio real por e-mail e Slack, incorporação em uma aplicação hospedeira e o build de produção ficam para as etapas correspondentes.
+
+Em 06/12/2026, o usuário aprovou AS65-01 a AS65-05. A compilação de `static-viz`, que estava ausente no checkout local, recuperou a maioria dos cards do PDF do servidor. As duas falhas restantes, por estouro de pilha, foram resolvidas no ambiente de desenvolvimento reiniciando o backend com `-J-Xss8m`. A inspeção visual e a extração de texto do PDF final do dashboard 2 confirmaram a renderização dos cards afetados e a assinatura sem links nas duas páginas. A necessidade dessa opção com o build de produção segue pendente de verificação.

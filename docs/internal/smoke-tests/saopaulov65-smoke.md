@@ -1092,3 +1092,154 @@ EM65-08:
 ```
 
 Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Identifique os trechos parciais.
+
+## Lote 11 — Assinatura institucional
+
+Use a instância local da `saopaulov65` com frontend recompilado e backend reiniciado pelo operador. Use apenas perguntas e dashboards de teste. A composição tem prefixo localizado, brasão SP e o nome **Dashboards SP**. O rodapé de incorporação usa **Desenvolvido por**. Exportações e canais usam **Feito com** em pt-BR.
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| AS65-01 | Prévia de incorporação de pergunta e dashboard | OK no reteste em 06/12/2026 após resolver a divergência de origem. |
+| AS65-02 | Links públicos de teste | OK em 06/12/2026. |
+| AS65-03 | PNG e imagem copiada | OK em 06/12/2026 em todos os caminhos relatados. |
+| AS65-04 | PDF exportado pelo navegador | OK em 06/12/2026. |
+| AS65-05 | PDF gerado pelo servidor | OK em 06/12/2026 com `static-viz` de desenvolvimento e `-J-Xss8m`. Assinatura sem link nas duas páginas e cards renderizados. |
+| AS65-06 | Corpo HTML de assinatura e alerta por e-mail e PDF anexo | Pendente de SMTP de teste |
+| AS65-07 | Mensagem de assinatura e PDF anexo no Slack | Pendente de workspace e canal de teste |
+| AS65-08 | Visibilidade da marca e incorporação hospedada | Pendente de ambiente e recursos compatíveis |
+
+### Primeiro grupo — AS65-01 a AS65-05
+
+#### AS65-01 — Prévia de incorporação
+
+**Pré-requisito** — conta administradora, uma pergunta com gráfico e um dashboard salvos para teste. Use a incorporação modular já habilitada na instância de teste.
+
+1. No dashboard salvo, abra **Compartilhar → Incorporar**. Escolha a incorporação de convidado, se houver escolha, e localize o rodapé da prévia.
+2. Repita com a pergunta salva. Confirme o prefixo **Desenvolvido por**, o brasão e **Dashboards SP**.
+3. Diminua a janela do navegador ou a altura disponível para a prévia e confira o rodapé. Se a configuração da prévia oferecer temas, confira claro e escuro.
+4. Feche o assistente mantendo o estado de publicação atual.
+
+**Esperado** — o rodapé exibe a assinatura completa, legível, sem link na assinatura e sem corte no painel de prévia. Se a instância bloquear o fluxo pela configuração de incorporação, registre a tela alcançada.
+
+**Retorno em 05/12/2026** — a prévia parou antes de renderizar porque compara protocolo, host e porta. Para retestar pelo endereço local `http://localhost:3002`, ajuste **Admin → Configuração → Geral → URL do site** para esse endereço, recarregue a aba e reabra **Compartilhar → Incorporar**. Se o campo estiver definido via ambiente, ajuste `MB_SITE_URL` ao reiniciar o backend local.
+
+#### AS65-02 — Links públicos
+
+**Pré-requisito** — link público de teste já disponível para uma pergunta ou dashboard, com assinatura visível na instância.
+
+1. Abra o link em uma janela privativa.
+2. Confira a assinatura no rodapé. Passe sobre o texto e o brasão e confira que não há link na assinatura.
+3. Se houver download permitido nesse link, abra o menu e confira que os formatos previstos continuam disponíveis.
+
+**Esperado** — a assinatura é **Desenvolvido por + brasão SP + Dashboards SP**. A consulta e as ações já permitidas continuam funcionando.
+
+#### AS65-03 — PNG e imagem copiada
+
+**Pré-requisito** — pergunta salva com gráfico e um card de gráfico em dashboard, com download permitido.
+
+1. Abra a pergunta. Use o botão de download de resultados no rodapé e selecione **PNG**.
+2. No dashboard, abra o menu `…` de um card e escolha o download em PNG. Confira as duas imagens.
+3. Na pergunta, acione a cópia do gráfico para a área de transferência e cole em um editor que aceite imagens.
+4. Se conseguir reproduzir uma exportação com conteúdo abaixo de 200 px de largura, confira a faixa reduzida separadamente.
+
+**Esperado** — PNG e imagem copiada mantêm gráfico, legenda e assinatura. Na faixa abaixo de 200 px, o brasão e o nome permanecem e o prefixo é omitido. Informe quais caminhos foram exercitados.
+
+#### AS65-04 — PDF exportado pelo navegador
+
+**Pré-requisito** — dashboard de teste salvo, preferencialmente com várias páginas ao exportar.
+
+1. Abra o dashboard e clique em **Baixar como PDF** no cabeçalho.
+2. Abra o PDF. Confira assinatura, leitura dos gráficos e paginação.
+3. Passe o mouse sobre a assinatura para verificar se ela contém um link.
+
+**Esperado** — aparece a assinatura SP sem link na área de assinatura. Os gráficos e a paginação seguem legíveis. Registre se o PDF teve mais de uma página.
+
+#### AS65-05 — PDF gerado pelo servidor
+
+**Pré-requisito** — dashboard de teste salvo e sessão administradora local, com backend reiniciado.
+
+1. Abra o dashboard de teste na mesma aba autenticada.
+2. Abra DevTools, vá ao Console e execute o trecho abaixo na página do dashboard. O trecho usa o ID numérico da URL e aciona o endpoint de PDF da própria instância.
+3. Abra o PDF. Confira o topo direito de cada página e a seleção do texto **Dashboards SP**. Para repetir em Letter, troque `"a4"` por `"letter"`.
+
+```javascript
+(async () => {
+  const match = location.pathname.match(/\/dashboard\/(\d+)/);
+  if (!match) throw new Error("Abra um dashboard salvo com ID numérico.");
+  const dashboardId = match[1];
+  const appRoot = location.pathname.split("/dashboard/")[0];
+  const session = await fetch(`${appRoot}/api/user/current`);
+  if (!session.ok) throw new Error("Confira sua sessão local.");
+  const headers = { "Content-Type": "application/json" };
+  const csrf = session.headers.get("X-Metabase-Anti-CSRF-Token");
+  if (csrf) headers["X-Metabase-Anti-CSRF-Token"] = csrf;
+  const pdf = await fetch(`${appRoot}/api/dashboard/${dashboardId}/pdf`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ paper_size: "a4" }),
+  });
+  if (!pdf.ok) throw new Error(`O PDF retornou HTTP ${pdf.status}.`);
+  const url = URL.createObjectURL(await pdf.blob());
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = `dashboard-${dashboardId}-servidor.pdf`;
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+})();
+```
+
+**Esperado** — o PDF do servidor abre com o prefixo localizado, brasão vetorial e nome em texto selecionável, sem link na assinatura. O endpoint usa os filtros padrão do dashboard e as permissões da sessão.
+
+**Retorno em 06/12/2026** — o PDF do dashboard 2 tem duas páginas, ambas com **Feito com Dashboards SP** e sem anotações de link. Os cards exibem `[Unable to render this card]`. O checkout local estava sem `resources/frontend_client/app/dist/lib-static-viz.bundle.js`, usado pelo renderizador do servidor. O bundle foi gerado e renderizou um SVG de barras em uma verificação isolada no GraalVM com `-Xss8m`. No reteste do PDF, se o backend registrar `Stack overflow`, acrescente `-Xss8m` às opções da JVM ao reiniciar o backend local. Confira assinatura e cards separadamente.
+
+**Reteste com `static-viz` em 06/12/2026** — `AS65-05_static-viz.pdf` preservou a assinatura sem links nas duas páginas. Restaram dois avisos `[Unable to render this card]` na primeira página, nos cards `NU65-02 AX65` e `AX65-03`. O log da mesma exportação registrou duas ocorrências de `Resource exhausted: Stack overflow`. O endpoint retornou HTTP 200 porque o PDF foi gerado com avisos no lugar dos cards. Para retestar, reinicie o backend local inserindo `-J-Xss8m` entre `clojure` e `-M` no comando atual. Gere novamente o PDF do dashboard 2 e confira os dois cards.
+
+**Reteste com `-J-Xss8m` em 06/12/2026** — aceito pelo usuário. A inspeção visual e a extração de texto de `AS65-05_-J-Xss8m.pdf` confirmaram os cards anteriormente afetados, as duas páginas com **Feito com Dashboards SP**, zero anotações de link e ausência de avisos de card no PDF. O log reportado contém avisos sobre as propriedades CSS `voice-family` e `elevation` e sobre o uso de `sun.misc.Unsafe` pelo Truffle. O ajuste de pilha foi validado para o bundle de desenvolvimento. O comportamento do build de produção segue pendente.
+
+```yaml
+AS65-01:
+AS65-02:
+AS65-03:
+AS65-04:
+AS65-05:
+```
+
+### Segundo grupo — AS65-06 a AS65-08
+
+#### AS65-06 — E-mail e PDF anexo
+
+**Pré-requisito** — ambiente isolado com captura SMTP, destinatário de teste e dashboard e pergunta de teste.
+
+1. Abra o dashboard de teste e acione o envio imediato de uma assinatura por e-mail com PDF anexo.
+2. Abra a mensagem capturada e confira corpo HTML e PDF separadamente. Repita com um alerta de pergunta que produza mensagem.
+3. Registre quais modelos pôde receber e se o brasão aparece no cliente de teste.
+
+**Esperado** — no corpo de dashboard e alerta, o brasão é incorporado ao e-mail e o nome aparece como texto sem link de marca. O PDF anexo usa a assinatura do servidor.
+
+#### AS65-07 — Slack
+
+**Pré-requisito** — integração autorizada em workspace e canal exclusivos de teste.
+
+1. No dashboard de teste, use o envio imediato de uma assinatura para o canal de teste, com **Enviar dashboard como PDF** desativado.
+2. Confira o rodapé nos blocos da mensagem. Depois repita com a opção de PDF ativada e abra o anexo.
+3. Registre mensagem e anexo separadamente.
+
+**Esperado** — a mensagem em blocos inclui brasão e texto SP. Se o upload do brasão falhar, a assinatura textual permanece na mensagem. O modo PDF inclui a marca no arquivo enviado.
+
+#### AS65-08 — Visibilidade e ambiente hospedeiro
+
+**Pré-requisito** — instância que já permita controlar a marca e página hospedeira isolada quando disponível.
+
+1. Abra a mesma pergunta ou dashboard incorporado em largura normal e estreita. Confira rodapé, idioma e acesso às ações permitidas.
+2. Se a instância já dispuser de uma configuração autorizada para ocultar a marca, confira que ela some e que o download permitido continua disponível.
+3. Confira o brasão em implantação com prefixo de caminho caso esse ambiente esteja disponível.
+
+**Esperado** — a assinatura acompanha os controles de visibilidade e permanece legível nas integrações exercitadas.
+
+```yaml
+AS65-06:
+AS65-07:
+AS65-08:
+```
+
+Use `OK`, `FALHOU` ou `NÃO EXERCITADO` e indique os trechos parciais.
