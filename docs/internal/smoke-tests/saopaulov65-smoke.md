@@ -1104,9 +1104,9 @@ Use a instância local da `saopaulov65` com frontend recompilado e backend reini
 | AS65-03 | PNG e imagem copiada | OK em 06/12/2026 em todos os caminhos relatados. |
 | AS65-04 | PDF exportado pelo navegador | OK em 06/12/2026. |
 | AS65-05 | PDF gerado pelo servidor | OK em 06/12/2026 com `static-viz` de desenvolvimento e `-J-Xss8m`. Assinatura sem link nas duas páginas e cards renderizados. |
-| AS65-06 | Corpo HTML de assinatura e alerta por e-mail e PDF anexo | Pendente de SMTP de teste |
-| AS65-07 | Mensagem de assinatura e PDF anexo no Slack | Pendente de workspace e canal de teste |
-| AS65-08 | Visibilidade da marca e incorporação hospedada | Pendente de ambiente e recursos compatíveis |
+| AS65-06 | Corpo HTML de assinatura e alerta por e-mail e PDF anexo | Não exercitado localmente. Candidato a homologação com SMTP de teste. |
+| AS65-07 | Mensagem de assinatura e PDF anexo no Slack | Não exercitado localmente. Candidato a homologação com workspace e canal de teste. |
+| AS65-08 | Visibilidade da marca e incorporação hospedada | OK em 06/12/2026 para incorporação de convidado em página hospedeira local, em largura normal e estreita. Ocultação da marca e implantação com prefixo de caminho sem confirmação. |
 
 ### Primeiro grupo — AS65-01 a AS65-05
 
@@ -1228,13 +1228,17 @@ AS65-05:
 
 #### AS65-08 — Visibilidade e ambiente hospedeiro
 
-**Pré-requisito** — instância que já permita controlar a marca e página hospedeira isolada quando disponível.
+**Pré-requisito** — página de teste que já incorpore uma pergunta ou um dashboard. A prévia dentro do Metabase foi coberta pelo AS65-01. O controle de visibilidade é necessário apenas para o trecho de ocultação da marca.
 
-1. Abra a mesma pergunta ou dashboard incorporado em largura normal e estreita. Confira rodapé, idioma e acesso às ações permitidas.
+Para montar o teste local, use **Compartilhar → Incorporar → Convidado → Obter código** no dashboard de teste publicado. Sirva a página hospedeira em outra porta local com o script `app/embed.js` apontando para a instância. Use um token de convidado recém-gerado e informe-o à página durante o teste. A página local desta rodada foi servida em `http://localhost:8790`, com o Metabase em `http://localhost:3002`.
+
+1. Abra a página hospedeira com a mesma pergunta ou dashboard incorporado. Compare o rodapé, o idioma e as ações permitidas em largura normal e estreita.
 2. Se a instância já dispuser de uma configuração autorizada para ocultar a marca, confira que ela some e que o download permitido continua disponível.
 3. Confira o brasão em implantação com prefixo de caminho caso esse ambiente esteja disponível.
 
 **Esperado** — a assinatura acompanha os controles de visibilidade e permanece legível nas integrações exercitadas.
+
+**Retorno em 06/12/2026** — o usuário aprovou a incorporação de convidado do dashboard 2 na página local. As duas capturas mostram **Desenvolvido por**, brasão e **Dashboards SP** completos, em largura normal e estreita. A ocultação da marca e a implantação com prefixo de caminho ficaram sem confirmação.
 
 ```yaml
 AS65-06:

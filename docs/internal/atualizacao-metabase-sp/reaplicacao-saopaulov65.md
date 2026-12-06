@@ -161,4 +161,6 @@ A regressão de frontend passou com 18 suítes e 135 testes. No backend, 63 dos 
 
 O [roteiro do lote 11](../smoke-tests/saopaulov65-smoke.md#lote-11--assinatura-institucional) separa PDFs do navegador e do servidor, incorporações e canais. Envio real por e-mail e Slack, incorporação em uma aplicação hospedeira e o build de produção ficam para as etapas correspondentes.
 
+AS65-06 e AS65-07 foram marcados como não exercitados localmente e podem ser validados em homologação. O usuário aprovou AS65-08 em 06/12/2026 para o dashboard 2 incorporado como convidado em página hospedeira local, em largura normal e estreita. A ocultação da marca e a implantação com prefixo de caminho ficaram sem confirmação. A prévia de incorporação no próprio Metabase foi aprovada em AS65-01.
+
 Em 06/12/2026, o usuário aprovou AS65-01 a AS65-05. A compilação de `static-viz`, que estava ausente no checkout local, recuperou a maioria dos cards do PDF do servidor. As duas falhas restantes, por estouro de pilha, foram resolvidas no ambiente de desenvolvimento reiniciando o backend com `-J-Xss8m`. A inspeção visual e a extração de texto do PDF final do dashboard 2 confirmaram a renderização dos cards afetados e a assinatura sem links nas duas páginas. A necessidade dessa opção com o build de produção segue pendente de verificação.
