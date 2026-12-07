@@ -1,9 +1,7 @@
-name: Build and Push to Depot
+name: Verify São Paulo v64 image
 
 on:
   pull_request:
-    branches: [saopaulov64]
-  push:
     branches: [saopaulov64]
   workflow_dispatch:
 
@@ -11,23 +9,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: depot-image-v64-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'release' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: verify-sp-v64-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
-  DEPOT_AIS: registry.depot.dev/9q8jcs5cd0
-  DEPOT_PRODESP: registry.depot.dev/v66jhnplxn
-  GHCR: ghcr.io/bradoctech/metabase
-  RELEASE_TAG: metabase-0.64.1-saopaulo
+  IMAGE_TAG: metabase-sp-v64:verification
 
 jobs:
   build:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/saopaulov64'
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    permissions:
-      contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,12 +44,10 @@ jobs:
             METABASE_BUILD_DATE=${{ steps.build_metadata.outputs.date }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           load: true
-          tags: ${{ env.DEPOT_AIS }}:metabase-v64-${{ github.sha }}
+          tags: ${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=metabase-v64-oss
           cache-to: type=gha,mode=max,scope=metabase-v64-oss
       - name: Smoke-test image
-        env:
-          IMAGE_TAG: ${{ env.DEPOT_AIS }}:metabase-v64-${{ github.sha }}
         run: |
           set -euo pipefail
           trap 'docker logs metabase-smoke; docker rm -f metabase-smoke' EXIT
@@ -79,34 +68,3 @@ jobs:
           done
           echo 'Metabase did not become healthy within 600 seconds' >&2
           exit 1
-      - name: Log in to Depot
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: registry.depot.dev
-          username: x-token
-          password: ${{ secrets.DEPOT_TOKEN }}
-      - name: Publish image
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IMAGE_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          docker push "$DEPOT_AIS:metabase-v64-$IMAGE_SHA"
-          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/saopaulov64" --jq .sha)
-          if [ "$head_sha" != "$IMAGE_SHA" ]; then
-            echo 'Deployment branch advanced. Skipping the stable tags.'
-            exit 0
-          fi
-          docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$DEPOT_AIS:metabase-v64"
-          docker push "$DEPOT_AIS:metabase-v64"
-
-          for registry in "$DEPOT_AIS" "$DEPOT_PRODESP"; do
-            docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$registry:$RELEASE_TAG"
-            docker push "$registry:$RELEASE_TAG"
-          done
-
-          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker tag "$DEPOT_AIS:metabase-v64-$IMAGE_SHA" "$GHCR:$RELEASE_TAG"
-          docker push "$GHCR:$RELEASE_TAG"
