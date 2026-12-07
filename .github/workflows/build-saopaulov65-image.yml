@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@v3
-      - name: Build and load the verification image
+      - name: Build the verification image archive
         run: |
           set -euo pipefail
           revision=$(git rev-parse HEAD)
@@ -39,32 +39,48 @@ jobs:
             --label "org.opencontainers.image.revision=$revision" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --tag "$IMAGE" \
-            --output "type=oci,dest=$RUNNER_TEMP/dashboards-sp.oci.tar" \
-            --load .
+            --metadata-file "$RUNNER_TEMP/dashboards-sp-build.json" \
+            --output "type=docker,oci-mediatypes=true,dest=$RUNNER_TEMP/dashboards-sp.tar" .
       - name: Verify OCI metadata and packaged JAR
         run: |
           set -euo pipefail
+          fail() { echo "::error::$*" >&2; exit 1; }
           revision=$(git rev-parse HEAD)
-          archive="$RUNNER_TEMP/dashboards-sp.oci.tar"
-          digest=$(tar -xOf "$archive" index.json | jq -er '.manifests | select(length == 1) | .[0].digest')
-          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          archive="$RUNNER_TEMP/dashboards-sp.tar"
+          metadata="$RUNNER_TEMP/dashboards-sp-build.json"
+          digest=$(jq -er '."containerimage.digest"' "$metadata") || fail 'Missing manifest digest in Buildx metadata'
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || fail "Invalid manifest digest: $digest"
+          echo "Verifying OCI manifest $digest"
+          tar -xOf "$archive" index.json | jq -e --arg digest "$digest" 'any(.manifests[]; .digest == $digest)' >/dev/null \
+            || fail "Archive index does not reference $digest"
           manifest="blobs/sha256/${digest#sha256:}"
-          actual_digest=$(tar -xOf "$archive" "$manifest" | sha256sum | cut -d ' ' -f1)
-          test "$digest" = "sha256:$actual_digest"
-          config_digest=$(tar -xOf "$archive" "$manifest" | jq -er '.config.digest')
-          test "$config_digest" = "$(docker image inspect --format '{{.Id}}' "$IMAGE")"
-          test "$VERSION" = "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$IMAGE")"
-          test "$revision" = "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")"
+          tar -xOf "$archive" "$manifest" > "$RUNNER_TEMP/image-manifest.json"
+          actual_digest=$(sha256sum "$RUNNER_TEMP/image-manifest.json" | cut -d ' ' -f1)
+          [[ "$digest" = "sha256:$actual_digest" ]] || fail "Manifest digest mismatch: sha256:$actual_digest"
+          config_digest=$(jq -er '.config.digest' "$RUNNER_TEMP/image-manifest.json") || fail 'Missing config digest in OCI manifest'
+          [[ "$config_digest" =~ ^sha256:[a-f0-9]{64}$ ]] || fail "Invalid config digest: $config_digest"
+          config="blobs/sha256/${config_digest#sha256:}"
+          actual_config_digest=$(tar -xOf "$archive" "$config" | sha256sum | cut -d ' ' -f1)
+          [[ "$config_digest" = "sha256:$actual_config_digest" ]] || fail "Config digest mismatch: sha256:$actual_config_digest"
+          tar -xOf "$archive" manifest.json | jq -e --arg image "$IMAGE" --arg config "$config" \
+            'any(.[]; .Config == $config and (.RepoTags | index($image) != null))' >/dev/null \
+            || fail "Docker archive does not associate $IMAGE with $config_digest"
+
+          docker load --input "$archive"
+          image_version=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$IMAGE")
+          image_revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")
+          [[ "$VERSION" = "$image_version" ]] || fail "Image version mismatch: $image_version"
+          [[ "$revision" = "$image_revision" ]] || fail "Image revision mismatch: $image_revision"
 
           container=$(docker create "$IMAGE")
           trap 'docker rm -f "$container" >/dev/null' EXIT
           jar="$RUNNER_TEMP/metabase.jar"
           docker cp "$container:/app/metabase.jar" "$jar"
           properties=$(unzip -p "$jar" version.properties)
-          grep -Fx "tag=$VERSION" <<< "$properties"
-          grep -Fx "hash=${revision:0:7}" <<< "$properties"
-          grep -Fx "date=$(git log -1 --format=%ad --date=short)" <<< "$properties"
-          unzip -Z1 "$jar" | grep -Fx 'frontend_client/app/dist/lib-static-viz.bundle.js'
+          grep -Fx "tag=$VERSION" <<< "$properties" || fail "Unexpected version.properties: $properties"
+          grep -Fx "hash=${revision:0:7}" <<< "$properties" || fail "Unexpected version.properties: $properties"
+          grep -Fx "date=$(git log -1 --format=%ad --date=short)" <<< "$properties" || fail "Unexpected version.properties: $properties"
+          unzip -Z1 "$jar" | grep -Fx 'frontend_client/app/dist/lib-static-viz.bundle.js' || fail 'Missing static-viz bundle in JAR'
           jar_hash=$(sha256sum "$jar" | cut -d ' ' -f1)
           {
             printf 'Version: `%s`\n\n' "$VERSION"
