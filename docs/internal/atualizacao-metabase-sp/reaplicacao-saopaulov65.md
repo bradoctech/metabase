@@ -164,3 +164,9 @@ O [roteiro do lote 11](../smoke-tests/saopaulov65-smoke.md#lote-11--assinatura-i
 AS65-06 e AS65-07 foram marcados como não exercitados localmente e podem ser validados em homologação. O usuário aprovou AS65-08 em 06/12/2026 para o dashboard 2 incorporado como convidado em página hospedeira local, em largura normal e estreita. A ocultação da marca e a implantação com prefixo de caminho ficaram sem confirmação. A prévia de incorporação no próprio Metabase foi aprovada em AS65-01.
 
 Em 06/12/2026, o usuário aprovou AS65-01 a AS65-05. A compilação de `static-viz`, que estava ausente no checkout local, recuperou a maioria dos cards do PDF do servidor. As duas falhas restantes, por estouro de pilha, foram resolvidas no ambiente de desenvolvimento reiniciando o backend com `-J-Xss8m`. A inspeção visual e a extração de texto do PDF final do dashboard 2 confirmaram a renderização dos cards afetados e a assinatura sem links nas duas páginas. A necessidade dessa opção com o build de produção segue pendente de verificação.
+
+## Lote 12 — Contraste em Permissões por grupo (EDD-1659)
+
+A correção de `d148aec823e` da v64 foi portada para o módulo CSS da tabela compartilhada de permissões na v65. O link para o banco usa o token de texto principal do tema. A Central de incorporação continua usando seu token de marca para esses links. O aceite visual em ambos os temas e na Central consta no [roteiro do lote 12](../smoke-tests/saopaulov65-smoke.md#lote-12--contraste-em-permissões-por-grupo-edd-1659).
+
+Passaram 19 testes em 5 suítes de permissões e rotas da Central de incorporação. Oxlint, Oxfmt, Stylelint e `git diff --check` passaram. Em 07/12/2026, o usuário aprovou EP65-01 a EP65-03, incluindo o contraste nos temas claro e escuro e a navegação na Central de incorporação.

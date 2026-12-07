@@ -55,5 +55,5 @@
 .entityNameLink {
   font-weight: 700;
   text-decoration: underline;
-  color: var(--mb-color-navbar-admin-inverse);
+  color: var(--mb-color-text-primary);
 }

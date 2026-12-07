@@ -248,8 +248,7 @@ const EntityRow = memo(function EntityRow({
           <Link
             className={S.entityNameLink}
             onClick={() => onSelect?.(entity)}
-            // The hub overrides the link's default admin purple with its own
-            // blue, both colors the design system already owns.
+            // The embedding hub uses its brand color for permission links.
             style={
               isEmbeddingHub ? { color: "var(--mb-color-brand)" } : undefined
             }

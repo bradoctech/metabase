@@ -1247,3 +1247,47 @@ AS65-08:
 ```
 
 Use `OK`, `FALHOU` ou `NÃO EXERCITADO` e indique os trechos parciais.
+
+## Lote 12 — Contraste em Permissões por grupo (EDD-1659)
+
+| ID | Cenário | Estado do aceite |
+| --- | --- | --- |
+| EP65-01 | Nomes dos bancos no tema claro | OK em 07/12/2026. |
+| EP65-02 | Nomes dos bancos no tema escuro e acesso ao próximo nível | OK em 07/12/2026. |
+| EP65-03 | Navegação equivalente na Central de incorporação | OK em 07/12/2026. |
+
+### EP65-01 — Tema claro
+
+**Pré-requisito** — conta administradora local, tema claro e ao menos um banco, como Sample Database.
+
+1. Abra **Administrador → Permissões → Dados** e selecione um grupo na barra lateral. Se precisar, comece por `/admin/permissions/data/group`.
+2. Na tabela central, localize o nome de um banco que pode ser aberto. Confira se o texto sublinhado é legível no fundo da tabela.
+
+**Esperado** — o nome usa a cor de texto principal do tema e o link fica legível.
+
+### EP65-02 — Tema escuro e navegação
+
+**Pré-requisito** — mesma conta e mesmo grupo do cenário anterior, com tema escuro ativo.
+
+1. Volte à lista de bancos do grupo e confira a leitura do nome do banco.
+2. Clique no nome. Confira se a tabela passa a mostrar os esquemas ou as tabelas do banco.
+3. Volte à lista pelo caminho de navegação. Deixe as opções de permissão como estavam.
+
+**Esperado** — o texto é legível no tema escuro e o clique abre o próximo nível das permissões.
+
+### EP65-03 — Central de incorporação
+
+**Pré-requisito** — acesso administrativo à **Central de incorporação → Permissões**.
+
+1. Abra `/embedding/permissions/data/group` na instância local.
+2. Selecione um grupo e confira o nome do Sample Database na tabela. Clique no nome e confira se abre o próximo nível.
+
+**Esperado** — os links usam a cor de marca da Central e a navegação funciona.
+
+```yaml
+EP65-01:
+EP65-02:
+EP65-03:
+```
+
+Use `OK`, `FALHOU` ou `NÃO EXERCITADO`. Informe o tema e o grupo se encontrar uma falha.
