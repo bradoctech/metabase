@@ -1,0 +1,46 @@
+name: Promote candidate to stable
+run-name: Stable · ${{ inputs.candidate_url }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_url:
+        description: Approved candidate build URL
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  packages: write
+
+concurrency:
+  group: publish-metabase-sp-stable
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check dispatch
+        run: test "$GITHUB_REF" = refs/heads/saopaulo-workflow
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/sp-release
+      - uses: docker/login-action@v3
+        with:
+          registry: registry.depot.dev
+          username: x-token
+          password: ${{ secrets.DEPOT_TOKEN }}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Promote approved digest to PRODESP Depot and GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_URL: ${{ inputs.candidate_url }}
+        run: python3 .github/scripts/sp-release/promote.py stable
