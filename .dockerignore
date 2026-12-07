@@ -1,4 +1,5 @@
 .git
+.merge-sp
 .babel_cache
 target
 .circleci
