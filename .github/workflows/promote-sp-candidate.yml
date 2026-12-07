@@ -1,0 +1,100 @@
+name: Promote branch to candidate
+run-name: Candidate · ${{ inputs.source_branch }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: São Paulo source branch
+        type: choice
+        options: [saopaulov64, saopaulov65]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-metabase-sp-candidate
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - name: Check dispatch
+        env:
+          BRANCH: ${{ inputs.source_branch }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/saopaulo
+          test "$GITHUB_RUN_ATTEMPT" = 1 || { echo 'Start a new candidate run for a new build.' >&2; exit 1; }
+          case "$BRANCH" in
+            saopaulov64) echo 'VERSION=v0.64.1-SAOPAULO' >> "$GITHUB_ENV" ;;
+            saopaulov65) echo 'VERSION=v0.65.7.4-SAOPAULO' >> "$GITHUB_ENV" ;;
+            *) exit 1 ;;
+          esac
+          echo "CACHE_SCOPE=metabase-v${BRANCH#saopaulov}-oss" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/sp-release
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/${{ inputs.source_branch }}
+          path: source
+          persist-credentials: false
+      - name: Read source revision
+        id: source
+        working-directory: source
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "hash=${revision:0:7}" >> "$GITHUB_OUTPUT"
+          echo "date=$(git log -1 --format=%ad --date=short)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build OSS image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: source
+          platforms: linux/amd64
+          provenance: false
+          build-args: |
+            MB_EDITION=oss
+            VERSION=${{ env.VERSION }}
+            METABASE_BUILD_HASH=${{ steps.source.outputs.hash }}
+            METABASE_BUILD_DATE=${{ steps.source.outputs.date }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.source.outputs.revision }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+          outputs: type=oci,dest=${{ runner.temp }}/metabase.tar
+          cache-from: type=gha,scope=${{ env.CACHE_SCOPE }}
+          cache-to: type=gha,mode=max,scope=${{ env.CACHE_SCOPE }}
+      - name: Verify packaged JAR and health
+        env:
+          HASH: ${{ steps.source.outputs.hash }}
+          BUILD_DATE: ${{ steps.source.outputs.date }}
+        run: bash .github/scripts/sp-release/verify-image.sh
+      - uses: docker/login-action@v3
+        with:
+          registry: registry.depot.dev
+          username: x-token
+          password: ${{ secrets.DEPOT_TOKEN }}
+      - name: Publish verified image in AIS Depot
+        id: publish
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          REVISION: ${{ steps.source.outputs.revision }}
+        run: python3 .github/scripts/sp-release/promote.py candidate
+
+  receipt:
+    needs: publish
+    # Stable reads this digest from the successful run's jobs via the Actions API.
+    name: Candidate manifest ${{ needs.publish.outputs.digest }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Candidate published in AIS Depot."
