@@ -161,7 +161,8 @@ def authorize():
 def candidate_record(url):
     repo = os.environ["GITHUB_REPOSITORY"]
     prefix = f'{os.environ["GITHUB_SERVER_URL"]}/{repo}/actions/runs/'
-    match = re.fullmatch(re.escape(prefix) + r"([1-9][0-9]*)(?:/attempts/1)?/?", url.strip())
+    build_url = url.strip().partition("?")[0]
+    match = re.fullmatch(re.escape(prefix) + r"([1-9][0-9]*)(?:/attempts/1)?/?", build_url)
     if not match:
         raise ValueError("Enter the candidate publishing run URL from this repository.")
     run_id = match[1]
@@ -209,7 +210,8 @@ def promote_stable():
     fixed_tag = f"metabase-sp-build-{run_id}" if candidate_only else f"metabase-{version}-saopaulo-r{number}"
     channel = CANDIDATE if candidate_only else STABLE
     rollback = operation.startswith("rollback-")
-    summary(f"## {operation} · {version}\n\nCandidate: {os.environ['CANDIDATE_URL']}\n\nDigest: `{digest}`\n")
+    build_url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}'
+    summary(f"## {operation} · {version}\n\nCandidate: {build_url}\n\nDigest: `{digest}`\n")
     if rollback:
         reason = html.escape(os.environ["ROLLBACK_REASON"].strip())
         summary(f"Application-database compatibility confirmed by {os.environ['GITHUB_ACTOR']}.\n\n"

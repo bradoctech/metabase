@@ -13,6 +13,7 @@ class CandidateDeploymentTest(unittest.TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
         self.url = deployment.run_url(42)
+        self.card_url = self.url + "?candidate=7&branch=saopaulov65&version=v0.65.7.4-SAOPAULO"
         self.digest = "sha256:" + "d" * 64
         self.revision = "c" * 40
         self.date = "2026-12-08T10:00:00Z"
@@ -64,7 +65,7 @@ class CandidateDeploymentTest(unittest.TestCase):
         self.assertFalse(row["auto_merge"])
         self.assertEqual(row["payload"]["digest"], self.digest)
         status, = self.statuses[1]
-        self.assertEqual((status["state"], status["environment_url"]), ("success", self.url))
+        self.assertEqual((status["state"], status["environment_url"]), ("success", self.card_url))
         self.assertIn("saopaulov65", status["description"])
         self.assertIn("v0.65.7.4-SAOPAULO", status["description"])
         self.assertTrue(status["auto_inactive"])
@@ -79,13 +80,24 @@ class CandidateDeploymentTest(unittest.TestCase):
         deployment.record(self.rollback)
         self.assertEqual(len(self.rows), 2)
         self.assertEqual(self.statuses[2][0]["log_url"], deployment.run_url(50))
-        self.assertEqual(self.statuses[2][0]["environment_url"], self.url)
+        self.assertEqual(self.statuses[2][0]["environment_url"], self.card_url)
         deployment.record(self.candidate)
         self.assertEqual(len(self.rows), 2)
         self.statuses[2].clear()  # Deployment was created but its status write failed.
         deployment.record(self.rollback)
         self.assertEqual(len(self.rows), 2)
         self.assertEqual(self.statuses[2][0]["state"], "success")
+
+    def test_reconcile_updates_existing_card_once_and_keeps_rollback_log(self):
+        deployment.record(self.rollback)
+        self.statuses[1][0]["environment_url"] = self.url
+        deployment.record(self.manual)
+        deployment.record(self.manual)
+        self.assertEqual(len(self.rows), 1)
+        self.assertEqual(len(self.statuses[1]), 2)
+        self.assertEqual(self.statuses[1][0]["environment_url"], self.card_url)
+        self.assertEqual(self.statuses[1][0]["log_url"], deployment.run_url(50))
+        self.assertEqual(self.rows[0]["payload"]["build_url"], self.url)
 
     def test_mismatch_or_partial_publication_does_not_record_success(self):
         for event in (self.candidate, self.rollback, self.manual):

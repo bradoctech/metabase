@@ -117,6 +117,12 @@ class StablePromotionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "successful manual candidate"):
                     promote.promote_stable()
 
+    def test_candidate_card_url_resolves_original_verified_build(self):
+        suffix = "?candidate=312&branch=saopaulov65&version=v0.65.7.4-SAOPAULO"
+        self.assertEqual(promote.candidate_record(self.url + suffix), promote.candidate_record(self.url))
+        with self.assertRaisesRegex(ValueError, "this repository"):
+            promote.candidate_record(self.url.replace(self.repo, "another/repo") + suffix)
+
     def test_rejects_wrong_repository_and_tampered_fixed_tag(self):
         with self.assertRaisesRegex(ValueError, "this repository"):
             promote.candidate_record(self.url.replace(self.repo, "another/repo"))

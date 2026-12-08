@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import urlencode
 
 import promote
 
@@ -81,10 +82,12 @@ def record(event):
         deployment = post(endpoint, {"ref": revision, "environment": "candidate", "auto_merge": False,
                                      "required_contexts": [], "production_environment": False,
                                      "description": description, "payload": payload})
+    query = urlencode({"candidate": build["run_number"], "branch": branch[1], "version": version})
+    card_url = f"{url}?{query}"
     statuses = f'{endpoint}/{deployment["id"]}/statuses'
     last_status = promote.github_api(statuses + "?per_page=1")
-    if not last_status or last_status[0]["state"] != "success":
-        post(statuses, {"state": "success", "description": description, "environment_url": url,
+    if not last_status or last_status[0]["state"] != "success" or last_status[0].get("environment_url") != card_url:
+        post(statuses, {"state": "success", "description": description, "environment_url": card_url,
                         "log_url": action_url, "auto_inactive": True})
     promote.summary(f"GitHub deployment #{deployment['id']} · {description}\n\nBuild: {url}\n\nDigest: `{digest}`")
 
