@@ -136,14 +136,39 @@ class StablePromotionTest(unittest.TestCase):
                 promote.publish_candidate()
         self.assertEqual(self.images[f"docker://{promote.AIS}:metabase-sp-candidate"], self.newer)
 
-    def test_requester_and_person_starting_each_rerun_must_both_be_admins(self):
-        for operation in ("promote-stable", "rollback-candidate", "rollback-stable"):
+    def test_developers_can_request_and_rerun_stable_promotion(self):
+        for original, current in (("developer", "developer"), ("manager", "developer"), ("developer", "manager")):
+            with self.subTest(original=original, current=current), patch.dict(self.images), patch.dict(
+                os.environ, GITHUB_ACTOR=original, GITHUB_TRIGGERING_ACTOR=current
+            ):
+                promote.authorize()
+                promote.promote_stable()
+                for repo in promote.STABLE_REPOSITORIES:
+                    self.assertEqual(self.images[f"docker://{repo}:{self.moving}"], self.digest)
+
+    def test_stable_promotion_requires_both_actors_to_still_have_write_access(self):
+        for actor in ("developer", "manager"):
+            with self.subTest(actor=actor), patch.dict(self.permissions), patch.dict(
+                os.environ, GITHUB_ACTOR="developer", GITHUB_TRIGGERING_ACTOR="manager"
+            ):
+                promote.authorize()
+                self.permissions[actor] = "read"
+                with self.assertRaisesRegex(PermissionError, actor):
+                    promote.authorize()
+                with self.assertRaisesRegex(PermissionError, actor):
+                    promote.promote_stable()
+        self.assertEqual(self.writes, [])
+
+    def test_rollback_requester_and_person_starting_each_rerun_must_both_be_admins(self):
+        for operation in ("rollback-candidate", "rollback-stable"):
             for original, current in (("developer", "developer"), ("manager", "developer"), ("developer", "manager")):
                 with self.subTest(operation=operation, original=original, current=current), patch.dict(
                     os.environ, GITHUB_ACTOR=original, GITHUB_TRIGGERING_ACTOR=current,
                     OPERATION=operation, DB_COMPATIBLE="true", ROLLBACK_REASON="regression"
                 ):
-                    with self.assertRaises(PermissionError):
+                    with self.assertRaisesRegex(PermissionError, "admin access"):
+                        promote.authorize()
+                    with self.assertRaisesRegex(PermissionError, "admin access"):
                         promote.promote_stable()
         self.assertEqual(self.writes, [])
 

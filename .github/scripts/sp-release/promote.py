@@ -145,13 +145,19 @@ def github_api(endpoint):
 def authorize():
     if os.environ["GITHUB_REF"] != f"refs/heads/{WORKFLOW_BRANCH}":
         raise ValueError(f"Run this workflow on {WORKFLOW_BRANCH}.")
+    operation = os.environ["OPERATION"]
+    if operation == "promote-stable":
+        allowed = {"write", "admin"}
+        required = "write"
+    elif operation in ("rollback-stable", "rollback-candidate"):
+        allowed = {"admin"}
+        required = "admin"
+    else:
+        raise ValueError("Unknown promotion operation.")
     for actor in dict.fromkeys((os.environ["GITHUB_ACTOR"], os.environ["GITHUB_TRIGGERING_ACTOR"])):
         endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/collaborators/{quote(actor, safe='')}/permission"
-        if github_api(endpoint)["permission"] != "admin":
-            raise PermissionError(f"{actor} needs repository admin access to publish or roll back.")
-    operation = os.environ["OPERATION"]
-    if operation not in ("promote-stable", "rollback-stable", "rollback-candidate"):
-        raise ValueError("Unknown promotion operation.")
+        if github_api(endpoint)["permission"] not in allowed:
+            raise PermissionError(f"{actor} needs repository {required} access to request or rerun {operation}.")
     if operation.startswith("rollback-") and (
         not os.environ.get("ROLLBACK_REASON", "").strip() or os.environ.get("DB_COMPATIBLE") != "true"
     ):

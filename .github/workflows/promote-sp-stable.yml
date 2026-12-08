@@ -9,7 +9,7 @@ on:
         type: string
         required: true
       operation:
-        description: Publication operation
+        description: Stable promotion requires write access. Rollbacks require admin access.
         type: choice
         options: [promote-stable, rollback-stable, rollback-candidate]
         default: promote-stable
