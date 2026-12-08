@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       actions: read
-      contents: read
+      contents: write # Create the candidate Git tag at the verified source commit.
       packages: read
       deployments: write
     steps:

@@ -34,6 +34,18 @@ def post(endpoint, data):
     return json.loads(response)
 
 
+def candidate_ref(repo, tag, revision):
+    ref = f"refs/tags/{tag}"
+    matches = promote.github_api(f"{repo}/git/matching-refs/tags/{tag}")
+    existing = next((entry for entry in matches if entry["ref"] == ref), None)
+    if existing is None:
+        existing = post(f"{repo}/git/refs", {"ref": ref, "sha": revision})
+    target = existing["object"]
+    if target["type"] != "commit" or target["sha"] != revision:
+        raise ValueError(f"Expected {ref} to point directly to commit {revision}, found {target}.")
+    return ref
+
+
 def record(event):
     url, operation = selected_build(event)
     run_id, build, digest = promote.candidate_record(url)
@@ -47,13 +59,15 @@ def record(event):
     revision = labels.get("org.opencontainers.image.revision", "")
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Missing or invalid source commit on the verified image.")
-    version = f"v{promote.image_version(image)}-SAOPAULO"
+    base_version = f"v{promote.image_version(image)}"
+    version = f"{base_version}-SAOPAULO"
     payload = {"branch": branch[1], "commit": revision, "version": version, "digest": digest, "build_url": url}
     label = "Rollback to candidate" if operation == "rollback" else "Candidate"
     description = f'{label} #{build["run_number"]} · {branch[1]} · {revision[:7]} · {version}'
     trigger = event.get("workflow_run")
     action_url = run_url(trigger["id"]) if trigger else url
-    endpoint = f'repos/{os.environ["GITHUB_REPOSITORY"]}/deployments'
+    repo = f'repos/{os.environ["GITHUB_REPOSITORY"]}'
+    endpoint = f"{repo}/deployments"
     latest = promote.github_api(endpoint + "?environment=candidate&per_page=1")
     current = {repo: promote.manifest_digest(f"docker://{repo}:{promote.CANDIDATE}")
                for repo in promote.CANDIDATE_REPOSITORIES}
@@ -70,25 +84,33 @@ def record(event):
     if trigger and previous.get("digest") == digest and previous.get("published_at", "") > trigger["updated_at"]:
         promote.summary("Skipped an event older than the recorded candidate deployment.")
         return
+    tag = f'rc{build["run_number"]}-{branch[1]}-{base_version}'
+    ref = candidate_ref(repo, tag, revision)
     same_build = latest and latest[0]["sha"] == revision and all(previous.get(k) == v for k, v in payload.items())
     same_event = not trigger or previous.get("operation_url") == action_url
-    if same_build and same_event:
-        deployment = latest[0]
-        description = deployment["description"]
-        action_url = previous["operation_url"]
+    reuse_event = same_build and same_event
+    if reuse_event:
+        description = latest[0]["description"]
+        payload = previous
     else:
         payload.update(operation=operation, operation_url=action_url,
                        published_at=trigger["updated_at"] if trigger else build["updated_at"])
-        deployment = post(endpoint, {"ref": revision, "environment": "candidate", "auto_merge": False,
+    if reuse_event and latest[0]["ref"] == ref:
+        deployment = latest[0]
+    else:
+        deployment = post(endpoint, {"ref": ref, "environment": "candidate", "auto_merge": False,
                                      "required_contexts": [], "production_environment": False,
                                      "description": description, "payload": payload})
+        if deployment["sha"] != revision:
+            raise ValueError(f"Deployment of {ref} resolved to {deployment['sha']}, expected {revision}.")
     query = urlencode({"candidate": build["run_number"], "branch": branch[1], "version": version})
     card_url = f"{url}?{query}"
     statuses = f'{endpoint}/{deployment["id"]}/statuses'
     last_status = promote.github_api(statuses + "?per_page=1")
-    if not last_status or last_status[0]["state"] != "success" or last_status[0].get("environment_url") != card_url:
+    if (not last_status or last_status[0]["state"] != "success"
+            or last_status[0].get("environment_url") != card_url or last_status[0].get("log_url") != url):
         post(statuses, {"state": "success", "description": description, "environment_url": card_url,
-                        "log_url": action_url, "auto_inactive": True})
+                        "log_url": url, "auto_inactive": True})
     promote.summary(f"GitHub deployment #{deployment['id']} · {description}\n\nBuild: {url}\n\nDigest: `{digest}`")
 
 
