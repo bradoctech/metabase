@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ inputs.verify_only && 'verify-metabase-sp-candidate' || 'publish-metabase-sp-candidate' }}
+  group: ${{ inputs.verify_only && format('verify-metabase-sp-{0}', inputs.source_branch) || 'publish-metabase-sp-candidate' }}
   cancel-in-progress: false
 
 jobs:
@@ -38,8 +38,7 @@ jobs:
           test "$GITHUB_REF" = refs/heads/saopaulo-workflow
           test "$GITHUB_RUN_ATTEMPT" = 1 || { echo 'Start a new candidate run for a new build.' >&2; exit 1; }
           case "$BRANCH" in
-            saopaulov64) echo 'VERSION=v0.64.1-SAOPAULO' >> "$GITHUB_ENV" ;;
-            saopaulov65) echo 'VERSION=v0.65.7.4-SAOPAULO' >> "$GITHUB_ENV" ;;
+            saopaulov64|saopaulov65) ;;
             *) exit 1 ;;
           esac
           echo "CACHE_SCOPE=metabase-v${BRANCH#saopaulov}-oss" >> "$GITHUB_ENV"
@@ -51,12 +50,19 @@ jobs:
         with:
           ref: refs/heads/${{ inputs.source_branch }}
           path: source
+          fetch-depth: 64
+          filter: blob:none
           persist-credentials: false
-      - name: Read source revision
+      - name: Resolve source revision and official OSS release
         id: source
         working-directory: source
+        env:
+          BRANCH: ${{ inputs.source_branch }}
         run: |
           revision=$(git rev-parse HEAD)
+          base=$(python3 ../.github/scripts/sp-release/resolve_version.py "$BRANCH" "$revision")
+          echo "VERSION=${base}-SAOPAULO" >> "$GITHUB_ENV"
+          echo "Source \`$BRANCH@$revision\` · upstream [${base}](https://github.com/metabase/metabase/releases/tag/${base}) · build \`${base}-SAOPAULO\`" >> "$GITHUB_STEP_SUMMARY"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "hash=${revision:0:7}" >> "$GITHUB_OUTPUT"
           echo "date=$(git log -1 --format=%ad --date=short)" >> "$GITHUB_OUTPUT"

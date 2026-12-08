@@ -6,6 +6,8 @@ Abra o PR de aplicação na branch da versão que você alterou e testou, como [
 2. Em `saturno-dev`, confira se o pod pronto usa o digest exibido no resumo da execução. Registre a **Candidate build URL** no aceite da homologação.
 3. Um administrador executa [Promote candidate to stable](https://github.com/bradoctech/metabase/actions/workflows/promote-sp-stable.yml) em `saopaulo-workflow`, mantém a operação `promote-stable` e informa a URL aprovada. Após aprovação no Environment `stable`, o digest recebe uma tag fixa de versão e a tag `metabase-sp-stable` no Depot PRODESP e no GHCR.
 
+O build percorre o primeiro pai de cada commit da branch selecionada até encontrar a tag numérica OSS mais próxima de `metabase/metabase` na mesma série. Por exemplo, a tag `v0.65.7.4` produz `v0.65.7.4-SAOPAULO`. O resumo da execução registra a tag de origem e o commit do fork. Se não houver uma tag compatível ou se houver duas no mesmo commit de origem, o build para antes de publicar.
+
 A versão numérica da imagem é comparada com a tag atual do canal antes da publicação. A homologação consulta o AIS e o GHCR e atualiza a tag do AIS por último. A publicação estável consulta o PRODESP e o GHCR. Assim, um hotfix v64 aprovado ainda pode ir para o estável v64 enquanto a homologação testa v65. Se qualquer destino do canal já estiver em v65, a promoção comum de v64 falha. A primeira publicação e correções da mesma versão são permitidas.
 
 Se uma publicação estável parar entre os dois destinos, consulte os digests no resumo e repita com a mesma URL aprovada. O workflow verifica os destinos novamente e completa as cópias pendentes. Uma tag fixa com outro digest exige investigação.
