@@ -11,7 +11,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 AIS = "registry.depot.dev/9q8jcs5cd0"
-STABLE_REPOSITORIES = ("registry.depot.dev/v66jhnplxn", "ghcr.io/bradoctech/metabase")
+GHCR = "ghcr.io/bradoctech/metabase"
+# Advance AIS last so QA stays on its previous image if the GHCR copy fails.
+CANDIDATE_REPOSITORIES = (GHCR, AIS)
+STABLE_REPOSITORIES = ("registry.depot.dev/v66jhnplxn", GHCR)
 CANDIDATE = "metabase-sp-candidate"
 STABLE = "metabase-sp-stable"
 CANDIDATE_WORKFLOW = ".github/workflows/promote-sp-candidate.yml"
@@ -92,6 +95,18 @@ def publish(source, destination, digest, previous):
     verify_digest(target, digest)
 
 
+def publish_channel(source, digest, version, repositories, fixed_tag, channel, *, rollback=False):
+    try:
+        previous = {repo: check_channel(repo, channel, version, digest, rollback) for repo in repositories}
+        fixed = {repo: check_fixed(f"{repo}:{fixed_tag}", digest) for repo in repositories}
+        for repo in repositories:
+            publish(source, f"{repo}:{fixed_tag}", digest, fixed[repo])
+        for repo in repositories:
+            publish(f"docker://{repo}@{digest}", f"{repo}:{channel}", digest, previous[repo])
+    finally:
+        report_registries(repositories, [fixed_tag, channel])
+
+
 def publish_candidate():
     digest = os.environ["DIGEST"]
     if not re.fullmatch(DIGEST_PATTERN, digest):
@@ -102,17 +117,14 @@ def publish_candidate():
     if f"v{version}-SAOPAULO" != os.environ["VERSION"]:
         raise ValueError("Built image label does not match the requested version.")
     run_id = os.environ["GITHUB_RUN_ID"]
-    fixed = f"{AIS}:metabase-sp-build-{run_id}"
-    previous = check_channel(AIS, CANDIDATE, version, digest)
-    publish(archive, fixed, digest, check_fixed(fixed, digest))
-    publish(f"docker://{AIS}@{digest}", f"{AIS}:{CANDIDATE}", digest, previous)
+    publish_channel(archive, digest, version, CANDIDATE_REPOSITORIES, f"metabase-sp-build-{run_id}", CANDIDATE)
 
     url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}'
     summary(f"""## Candidate ready for QA
 
 **Candidate build URL**: {url}
 
-| Branch | Version | Source commit | AIS manifest digest |
+| Branch | Version | Source commit | AIS and GHCR manifest digest |
 | --- | --- | --- | --- |
 | {os.environ["SOURCE_BRANCH"]} | {os.environ["VERSION"]} | `{os.environ["REVISION"]}` | `{digest}` |
 
@@ -188,8 +200,8 @@ def promote_stable():
     source = f"docker://{AIS}@{digest}"
     version = image_version(source)
     candidate_only = operation == "rollback-candidate"
-    repositories = (AIS,) if candidate_only else STABLE_REPOSITORIES
-    release_tag = f"metabase-{version}-saopaulo-r{number}"
+    repositories = CANDIDATE_REPOSITORIES if candidate_only else STABLE_REPOSITORIES
+    fixed_tag = f"metabase-sp-build-{run_id}" if candidate_only else f"metabase-{version}-saopaulo-r{number}"
     channel = CANDIDATE if candidate_only else STABLE
     rollback = operation.startswith("rollback-")
     summary(f"## {operation} · {version}\n\nCandidate: {os.environ['CANDIDATE_URL']}\n\nDigest: `{digest}`\n")
@@ -197,16 +209,7 @@ def promote_stable():
         reason = html.escape(os.environ["ROLLBACK_REASON"].strip())
         summary(f"Application-database compatibility confirmed by {os.environ['GITHUB_ACTOR']}.\n\n"
                 f"<pre>{reason}</pre>")
-    try:
-        previous = {repo: check_channel(repo, channel, version, digest, rollback) for repo in repositories}
-        if not candidate_only:
-            fixed = {repo: check_fixed(f"{repo}:{release_tag}", digest) for repo in repositories}
-            for repo in repositories:
-                publish(source, f"{repo}:{release_tag}", digest, fixed[repo])
-        for repo in repositories:
-            publish(f"docker://{repo}@{digest}", f"{repo}:{channel}", digest, previous[repo])
-    finally:
-        report_registries(repositories, [channel] if candidate_only else [release_tag, channel])
+    publish_channel(source, digest, version, repositories, fixed_tag, channel, rollback=rollback)
 
 
 if __name__ == "__main__":

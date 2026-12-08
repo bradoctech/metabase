@@ -173,25 +173,54 @@ class StablePromotionTest(unittest.TestCase):
     def test_v64_candidate_blocked_when_qa_is_on_v65_before_fixed_build_tag(self):
         self.images["oci-archive:/tmp/metabase.tar"] = self.digest
         self.versions[self.digest] = "v0.64.1-SAOPAULO"
-        with patch.dict(os.environ, DIGEST=self.digest, VERSION=self.versions[self.digest],
-                        RUNNER_TEMP="/tmp", GITHUB_RUN_ID="789"):
-            with self.assertRaisesRegex(ValueError, "Downgrade blocked"):
-                promote.publish_candidate()
+        for repo in promote.CANDIDATE_REPOSITORIES:
+            with self.subTest(repo=repo), patch.dict(os.environ, DIGEST=self.digest, VERSION=self.versions[self.digest],
+                                                    RUNNER_TEMP="/tmp", GITHUB_RUN_ID="789"), patch.dict(self.images):
+                self.images.pop(f"docker://{promote.AIS}:{promote.CANDIDATE}", None)
+                self.images[f"docker://{repo}:{promote.CANDIDATE}"] = self.newer
+                with self.assertRaisesRegex(ValueError, "Downgrade blocked"):
+                    promote.publish_candidate()
         self.assertEqual(self.writes, [])
 
     def test_write_access_can_publish_first_candidate_and_same_version_hotfix(self):
         self.versions[self.newer] = self.versions[self.digest]
-        moving = f"docker://{promote.AIS}:{promote.CANDIDATE}"
         for prior in (None, self.newer):
             with self.subTest(prior=prior), tempfile.TemporaryDirectory() as directory, patch.dict(self.images):
-                self.images[moving] = prior
+                for repo in promote.CANDIDATE_REPOSITORIES:
+                    self.images[f"docker://{repo}:{promote.CANDIDATE}"] = prior
                 self.images[f"oci-archive:{directory}/metabase.tar"] = self.digest
                 with patch.dict(os.environ, GITHUB_ACTOR="developer", DIGEST=self.digest,
                                 VERSION=self.versions[self.digest], RUNNER_TEMP=directory, GITHUB_RUN_ID="789",
                                 GITHUB_OUTPUT=f"{directory}/output", SOURCE_BRANCH="saopaulov65", REVISION="abc"):
                     promote.publish_candidate()
-                self.assertEqual(self.images[moving], self.digest)
-                self.assertEqual(self.images[f"docker://{promote.AIS}:metabase-sp-build-789"], self.digest)
+                for repo in (promote.AIS, promote.GHCR):
+                    self.assertEqual(self.images[f"docker://{repo}:{promote.CANDIDATE}"], self.digest)
+                    self.assertEqual(self.images[f"docker://{repo}:metabase-sp-build-789"], self.digest)
+
+    def test_ghcr_copy_failure_leaves_qa_on_previous_candidate(self):
+        self.versions[self.newer] = self.versions[self.digest]
+        self.images["oci-archive:/tmp/metabase.tar"] = self.digest
+        for tag in ("metabase-sp-build-789", promote.CANDIDATE):
+            self.fail_on = f"docker://{promote.GHCR}:{tag}"
+            with self.subTest(tag=tag), patch.dict(self.images), patch.dict(
+                os.environ, DIGEST=self.digest, VERSION=self.versions[self.digest], RUNNER_TEMP="/tmp", GITHUB_RUN_ID="789"
+            ):
+                with self.assertRaisesRegex(RuntimeError, "unavailable"):
+                    promote.publish_candidate()
+                self.assertEqual(self.images[f"docker://{promote.AIS}:{promote.CANDIDATE}"], self.newer)
+
+    def test_ais_only_candidate_can_be_rolled_back_on_both_registries(self):
+        with patch.dict(os.environ, OPERATION="rollback-candidate", DB_COMPATIBLE="true", ROLLBACK_REASON="regression"):
+            promote.promote_stable()
+        for repo in (promote.AIS, promote.GHCR):
+            self.assertEqual(self.images[f"docker://{repo}:metabase-sp-build-456"], self.digest)
+            self.assertEqual(self.images[f"docker://{repo}:{promote.CANDIDATE}"], self.digest)
+
+    def test_verify_only_run_without_candidate_receipt_cannot_be_promoted(self):
+        with patch.object(promote, "github_api", side_effect=[self.run, {"jobs": [{"name": "publish", "conclusion": "success"}]}]):
+            with self.assertRaisesRegex(ValueError, "digest recorded"):
+                promote.candidate_record(self.url)
+        self.assertEqual(self.writes, [])
 
     def test_failed_candidate_channel_read_leaves_fixed_and_moving_tags_untouched(self):
         self.images["oci-archive:/tmp/metabase.tar"] = self.digest

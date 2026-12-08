@@ -1,5 +1,5 @@
 name: Promote branch to candidate
-run-name: Candidate · ${{ inputs.source_branch }}
+run-name: ${{ inputs.verify_only && 'Verify build' || 'Candidate' }} · ${{ inputs.source_branch }}
 
 on:
   workflow_dispatch:
@@ -9,16 +9,23 @@ on:
         type: choice
         options: [saopaulov64, saopaulov65]
         required: true
+      verify_only:
+        description: Verify the build and startup without publishing images
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-metabase-sp-candidate
+  group: ${{ inputs.verify_only && 'verify-metabase-sp-candidate' || 'publish-metabase-sp-candidate' }}
   cancel-in-progress: false
 
 jobs:
   publish:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
@@ -56,8 +63,9 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Build OSS image
         id: build
+        continue-on-error: true
         uses: docker/build-push-action@v6
-        with:
+        with: &build_inputs
           context: source
           platforms: linux/amd64
           provenance: false
@@ -73,28 +81,52 @@ jobs:
           outputs: type=oci,dest=${{ runner.temp }}/metabase.tar
           cache-from: type=gha,scope=${{ env.CACHE_SCOPE }}
           cache-to: type=gha,mode=max,scope=${{ env.CACHE_SCOPE }}
+      - name: Wait before retrying a Maven Central rate limit
+        if: steps.build.outcome == 'failure'
+        run: |
+          docker buildx history logs > "$RUNNER_TEMP/build.log" 2>&1
+          if ! grep -Eiq '(repo1\.maven\.org|repo\.maven\.apache\.org).*status code: 429' "$RUNNER_TEMP/build.log"; then
+            echo "Build failed. See the Build OSS image step." >&2
+            exit 1
+          fi
+          echo "Maven Central rate-limited this build. Retrying once in two minutes."
+          sleep 120
+      - name: Retry OSS build after Maven Central rate limit
+        if: success() && steps.build.outcome == 'failure'
+        id: retry
+        uses: docker/build-push-action@v6
+        with: *build_inputs
       - name: Verify packaged JAR and health
         env:
           HASH: ${{ steps.source.outputs.hash }}
           BUILD_DATE: ${{ steps.source.outputs.date }}
         run: bash .github/scripts/sp-release/verify-image.sh
       - uses: docker/login-action@v3
+        if: ${{ !inputs.verify_only }}
         with:
           registry: registry.depot.dev
           username: x-token
           password: ${{ secrets.DEPOT_TOKEN }}
-      - name: Publish verified image in AIS Depot
+      - uses: docker/login-action@v3
+        if: ${{ !inputs.verify_only }}
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish verified image in AIS Depot and GHCR
+        if: ${{ !inputs.verify_only }}
         id: publish
         env:
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.retry.outputs.digest || steps.build.outputs.digest }}
           SOURCE_BRANCH: ${{ inputs.source_branch }}
           REVISION: ${{ steps.source.outputs.revision }}
         run: python3 .github/scripts/sp-release/promote.py candidate
 
   receipt:
+    if: ${{ !inputs.verify_only }}
     needs: publish
     # Stable reads this digest from the successful run's jobs via the Actions API.
     name: Candidate manifest ${{ needs.publish.outputs.digest }}
     runs-on: ubuntu-24.04
     steps:
-      - run: echo "Candidate published in AIS Depot."
+      - run: echo "Candidate published in AIS Depot and GHCR."

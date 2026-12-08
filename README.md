@@ -2,20 +2,20 @@
 
 Abra o PR de aplicação na branch da versão que você alterou e testou, como [saopaulov64](https://github.com/bradoctech/metabase/tree/saopaulov64) ou [saopaulov65](https://github.com/bradoctech/metabase/tree/saopaulov65). A branch `saopaulo-workflow` tem histórico próprio e recebe os PRs de publicação de imagens.
 
-1. Em [Promote branch to candidate](https://github.com/bradoctech/metabase/actions/workflows/promote-sp-candidate.yml), execute o workflow a partir de `saopaulo-workflow` e escolha a branch de origem. A imagem verificada recebe a tag `metabase-sp-candidate` no Depot AIS.
+1. Em [Promote branch to candidate](https://github.com/bradoctech/metabase/actions/workflows/promote-sp-candidate.yml), execute o workflow a partir de `saopaulo-workflow` e escolha a branch de origem. A imagem verificada recebe a tag fixa `metabase-sp-build-<id da execução>` e a tag `metabase-sp-candidate` no Depot AIS e no GHCR (`ghcr.io/bradoctech/metabase`). Para apenas testar o build e a inicialização, marque **Verify the build and startup without publishing images**. Essa execução não gera um candidato.
 2. Em `saturno-dev`, confira se o pod pronto usa o digest exibido no resumo da execução. Registre a **Candidate build URL** no aceite da homologação.
 3. Um administrador executa [Promote candidate to stable](https://github.com/bradoctech/metabase/actions/workflows/promote-sp-stable.yml) em `saopaulo-workflow`, mantém a operação `promote-stable` e informa a URL aprovada. Após aprovação no Environment `stable`, o digest recebe uma tag fixa de versão e a tag `metabase-sp-stable` no Depot PRODESP e no GHCR.
 
-A versão numérica da imagem é comparada com a tag atual do canal antes da publicação. A homologação consulta o AIS. A publicação estável consulta o PRODESP e o GHCR. Assim, um hotfix v64 aprovado ainda pode ir para o estável v64 enquanto a homologação testa v65. Se qualquer destino do canal já estiver em v65, a promoção comum de v64 falha. A primeira publicação e correções da mesma versão são permitidas.
+A versão numérica da imagem é comparada com a tag atual do canal antes da publicação. A homologação consulta o AIS e o GHCR e atualiza a tag do AIS por último. A publicação estável consulta o PRODESP e o GHCR. Assim, um hotfix v64 aprovado ainda pode ir para o estável v64 enquanto a homologação testa v65. Se qualquer destino do canal já estiver em v65, a promoção comum de v64 falha. A primeira publicação e correções da mesma versão são permitidas.
 
 Se uma publicação estável parar entre os dois destinos, consulte os digests no resumo e repita com a mesma URL aprovada. O workflow verifica os destinos novamente e completa as cópias pendentes. Uma tag fixa com outro digest exige investigação.
 
 ## Rollback
 
-No workflow de promoção estável, selecione `rollback-candidate` para o AIS ou `rollback-stable` para o PRODESP e o GHCR. Informe a URL exata da execução de destino, registre o motivo e confirme que verificou a compatibilidade entre a imagem e o banco de aplicação do Metabase. O rollback move a tag do canal. Qualquer restauração de banco exige uma operação separada.
+No workflow de promoção estável, selecione `rollback-candidate` para o AIS e o GHCR ou `rollback-stable` para o PRODESP e o GHCR. Informe a URL exata da execução de destino, registre o motivo e confirme que verificou a compatibilidade entre a imagem e o banco de aplicação do Metabase. O rollback move a tag do canal. Qualquer restauração de banco exige uma operação separada.
 
 ## Acesso
 
 Quem tem permissão de escrita pode gerar candidatos. A promoção estável e os rollbacks exigem permissão atual de administrador para quem iniciou a execução e para quem pediu a reexecução. O Environment `stable` aceita somente a branch `saopaulo-workflow` e requer o aceite de um dos revisores cadastrados. Atualize a lista de revisores em **Settings → Environments → stable** quando mudarem os administradores do repositório.
 
-Os dois workflows usam o secret de repositório `DEPOT_TOKEN`, que permite publicar tanto no AIS (`9q8jcs5cd0`) quanto no PRODESP (`v66jhnplxn`). A aprovação protege a publicação pelo workflow de promoção. Outros workflows com acesso ao secret também podem gravar no PRODESP. Para o GHCR, a publicação usa o `GITHUB_TOKEN` do job aprovado.
+Os dois workflows usam o secret de repositório `DEPOT_TOKEN`, que permite publicar tanto no AIS (`9q8jcs5cd0`) quanto no PRODESP (`v66jhnplxn`). A aprovação protege a publicação pelo workflow de promoção. Outros workflows com acesso ao secret também podem gravar no PRODESP. Para o GHCR, cada publicação usa o `GITHUB_TOKEN` do respectivo job com permissão de escrita em pacotes.
