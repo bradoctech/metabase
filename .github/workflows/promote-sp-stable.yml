@@ -1,30 +1,63 @@
 name: Promote candidate to stable
-run-name: Stable · ${{ inputs.candidate_url }}
+run-name: ${{ inputs.operation }} · ${{ inputs.candidate_url }}
 
 on:
   workflow_dispatch:
     inputs:
       candidate_url:
-        description: Approved candidate build URL
+        description: Approved candidate build URL (exact target for rollback)
         type: string
         required: true
+      operation:
+        description: Publication operation
+        type: choice
+        options: [promote-stable, rollback-stable, rollback-candidate]
+        default: promote-stable
+        required: true
+      rollback_reason:
+        description: Reason for rollback
+        type: string
+      db_compatible:
+        description: I checked application-database compatibility for this rollback
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  actions: read
-  packages: write
 
-concurrency:
-  group: publish-metabase-sp-stable
-  cancel-in-progress: false
+env:
+  OPERATION: ${{ inputs.operation }}
+  ROLLBACK_REASON: ${{ inputs.rollback_reason }}
+  DB_COMPATIBLE: ${{ inputs.db_compatible }}
 
 jobs:
+  authorize:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check dispatch branch
+        run: test "$GITHUB_REF" = refs/heads/saopaulo-workflow
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/sp-release
+      - name: Check requester, rerun actor and rollback inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/sp-release/promote.py authorize
+
   publish:
+    needs: authorize
+    environment: stable
+    concurrency:
+      group: publish-metabase-sp-${{ inputs.operation == 'rollback-candidate' && 'candidate' || 'stable' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      packages: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Check dispatch
-        run: test "$GITHUB_REF" = refs/heads/saopaulo-workflow
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -35,11 +68,12 @@ jobs:
           username: x-token
           password: ${{ secrets.DEPOT_TOKEN }}
       - uses: docker/login-action@v3
+        if: inputs.operation != 'rollback-candidate'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - name: Promote approved digest to PRODESP Depot and GHCR
+      - name: Recheck actors and publish the signed-off digest
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_URL: ${{ inputs.candidate_url }}

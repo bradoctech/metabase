@@ -1,15 +1,19 @@
 """Publish the candidate selected in Actions, preserving the OCI manifest digest."""
 
 import hashlib
+import html
 import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 AIS = "registry.depot.dev/9q8jcs5cd0"
 STABLE_REPOSITORIES = ("registry.depot.dev/v66jhnplxn", "ghcr.io/bradoctech/metabase")
+CANDIDATE = "metabase-sp-candidate"
+STABLE = "metabase-sp-stable"
 CANDIDATE_WORKFLOW = ".github/workflows/promote-sp-candidate.yml"
 WORKFLOW_BRANCH = "saopaulo-workflow"
 # The only candidate published before the release workflows moved to their own branch.
@@ -30,7 +34,10 @@ def manifest_digest(image):
     )
     if result.returncode:
         error = result.stderr.decode().strip()
-        if re.search(r"manifest unknown|name unknown|manifest_unknown", error, re.I):
+        # Accept an explicit registry not-found response when resolving a tag.
+        if image.startswith("docker://") and re.search(
+            r": (?:manifest[ _]unknown|name[ _]unknown)(?:[:\"\s]|$)", error, re.I
+        ):
             return None
         raise RuntimeError(error)
     return "sha256:" + hashlib.sha256(result.stdout).hexdigest()
@@ -42,13 +49,45 @@ def verify_digest(image, expected):
         raise ValueError(f"{image}: expected {expected}, found {actual}")
 
 
-def publish(source, destination, digest, *, fixed):
+def image_version(image):
+    config = json.loads(subprocess.check_output(["skopeo", "inspect", "--config", image]))
+    label = (config.get("config", {}).get("Labels") or {}).get("org.opencontainers.image.version")
+    match = re.fullmatch(r"v(0(?:\.[0-9]+)+)-SAOPAULO", label or "")
+    if not match:
+        raise ValueError(f"Missing or invalid SP version on {image}: {label!r}")
+    return match[1]
+
+
+def version_key(version):
+    parts = [int(part) for part in version.split(".")]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def check_fixed(destination, digest):
+    existing = manifest_digest("docker://" + destination)
+    if existing is not None and existing != digest:
+        raise ValueError(f"Fixed tag {destination} already references {existing}")
+    return existing
+
+
+def check_channel(repository, tag, version, digest, rollback=False):
+    existing = manifest_digest(f"docker://{repository}:{tag}")
+    if existing is not None and existing != digest:
+        current = image_version(f"docker://{repository}@{existing}")
+        if version_key(version) < version_key(current) and not rollback:
+            raise ValueError(f"Downgrade blocked on {repository}:{tag}: {current} → {version}")
+    return existing
+
+
+def publish(source, destination, digest, previous):
     target = "docker://" + destination
     existing = manifest_digest(target)
     if existing == digest:
         return
-    if fixed and existing is not None:
-        raise ValueError(f"Fixed tag {destination} already references {existing}")
+    if existing != previous:
+        raise ValueError(f"{destination} changed during promotion. Inspect the channel and retry.")
     subprocess.run(["skopeo", "copy", "--all", "--preserve-digests", source, target], check=True)
     verify_digest(target, digest)
 
@@ -59,9 +98,14 @@ def publish_candidate():
         raise ValueError(f"Invalid Buildx digest: {digest}")
     archive = "oci-archive:" + str(Path(os.environ["RUNNER_TEMP"]) / "metabase.tar")
     verify_digest(archive, digest)
+    version = image_version(archive)
+    if f"v{version}-SAOPAULO" != os.environ["VERSION"]:
+        raise ValueError("Built image label does not match the requested version.")
     run_id = os.environ["GITHUB_RUN_ID"]
-    publish(archive, f"{AIS}:metabase-sp-build-{run_id}", digest, fixed=True)
-    publish(f"docker://{AIS}@{digest}", f"{AIS}:metabase-sp-candidate", digest, fixed=False)
+    fixed = f"{AIS}:metabase-sp-build-{run_id}"
+    previous = check_channel(AIS, CANDIDATE, version, digest)
+    publish(archive, fixed, digest, check_fixed(fixed, digest))
+    publish(f"docker://{AIS}@{digest}", f"{AIS}:{CANDIDATE}", digest, previous)
 
     url = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}'
     summary(f"""## Candidate ready for QA
@@ -80,6 +124,22 @@ Include the candidate build URL in the QA sign-off.""")
 
 def github_api(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint]))
+
+
+def authorize():
+    if os.environ["GITHUB_REF"] != f"refs/heads/{WORKFLOW_BRANCH}":
+        raise ValueError(f"Run this workflow on {WORKFLOW_BRANCH}.")
+    for actor in dict.fromkeys((os.environ["GITHUB_ACTOR"], os.environ["GITHUB_TRIGGERING_ACTOR"])):
+        endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/collaborators/{quote(actor, safe='')}/permission"
+        if github_api(endpoint)["permission"] != "admin":
+            raise PermissionError(f"{actor} needs repository admin access to publish or roll back.")
+    operation = os.environ["OPERATION"]
+    if operation not in ("promote-stable", "rollback-stable", "rollback-candidate"):
+        raise ValueError("Unknown promotion operation.")
+    if operation.startswith("rollback-") and (
+        not os.environ.get("ROLLBACK_REASON", "").strip() or os.environ.get("DB_COMPATIBLE") != "true"
+    ):
+        raise ValueError("Rollback requires a reason and confirmation of application-database compatibility.")
 
 
 def candidate_record(url):
@@ -109,8 +169,8 @@ def candidate_record(url):
     return run_id, run["run_number"], digests[0]
 
 
-def report_registries(tags):
-    for repository in STABLE_REPOSITORIES:
+def report_registries(repositories, tags):
+    for repository in repositories:
         for tag in tags:
             image = f"{repository}:{tag}"
             try:
@@ -121,25 +181,33 @@ def report_registries(tags):
 
 
 def promote_stable():
+    authorize()
+    operation = os.environ["OPERATION"]
     run_id, number, digest = candidate_record(os.environ["CANDIDATE_URL"])
     verify_digest(f"docker://{AIS}:metabase-sp-build-{run_id}", digest)
     source = f"docker://{AIS}@{digest}"
-    config = json.loads(subprocess.check_output(["skopeo", "inspect", "--config", source]))
-    version = config["config"]["Labels"]["org.opencontainers.image.version"]
-    match = re.fullmatch(r"v(0(?:\.[0-9]+)+)-SAOPAULO", version)
-    if not match:
-        raise ValueError(f"Unexpected SP version: {version}")
-    release_tag = f"metabase-{match[1]}-saopaulo-r{number}"
-    channel = "metabase-sp-stable"
-    summary(f"## Stable promotion of {version}\n\nCandidate: {os.environ['CANDIDATE_URL']}\n\nDigest: `{digest}`\n")
+    version = image_version(source)
+    candidate_only = operation == "rollback-candidate"
+    repositories = (AIS,) if candidate_only else STABLE_REPOSITORIES
+    release_tag = f"metabase-{version}-saopaulo-r{number}"
+    channel = CANDIDATE if candidate_only else STABLE
+    rollback = operation.startswith("rollback-")
+    summary(f"## {operation} · {version}\n\nCandidate: {os.environ['CANDIDATE_URL']}\n\nDigest: `{digest}`\n")
+    if rollback:
+        reason = html.escape(os.environ["ROLLBACK_REASON"].strip())
+        summary(f"Application-database compatibility confirmed by {os.environ['GITHUB_ACTOR']}.\n\n"
+                f"<pre>{reason}</pre>")
     try:
-        for repository in STABLE_REPOSITORIES:
-            publish(source, f"{repository}:{release_tag}", digest, fixed=True)
-        for repository in STABLE_REPOSITORIES:
-            publish(f"docker://{repository}@{digest}", f"{repository}:{channel}", digest, fixed=False)
+        previous = {repo: check_channel(repo, channel, version, digest, rollback) for repo in repositories}
+        if not candidate_only:
+            fixed = {repo: check_fixed(f"{repo}:{release_tag}", digest) for repo in repositories}
+            for repo in repositories:
+                publish(source, f"{repo}:{release_tag}", digest, fixed[repo])
+        for repo in repositories:
+            publish(f"docker://{repo}@{digest}", f"{repo}:{channel}", digest, previous[repo])
     finally:
-        report_registries([release_tag, channel])
+        report_registries(repositories, [channel] if candidate_only else [release_tag, channel])
 
 
 if __name__ == "__main__":
-    {"candidate": publish_candidate, "stable": promote_stable}[sys.argv[1]]()
+    {"candidate": publish_candidate, "authorize": authorize, "stable": promote_stable}[sys.argv[1]]()
