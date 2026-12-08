@@ -7,7 +7,8 @@ on:
       source_branch:
         description: São Paulo source branch
         type: choice
-        options: [saopaulov64, saopaulov65]
+        options: [saopaulov65, saopaulov64]
+        default: saopaulov65
         required: true
       verify_only:
         description: Verify the build and startup without publishing images
