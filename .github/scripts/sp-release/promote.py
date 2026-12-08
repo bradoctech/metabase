@@ -52,9 +52,13 @@ def verify_digest(image, expected):
         raise ValueError(f"{image}: expected {expected}, found {actual}")
 
 
-def image_version(image):
+def image_labels(image):
     config = json.loads(subprocess.check_output(["skopeo", "inspect", "--config", image]))
-    label = (config.get("config", {}).get("Labels") or {}).get("org.opencontainers.image.version")
+    return config.get("config", {}).get("Labels") or {}
+
+
+def image_version(image):
+    label = image_labels(image).get("org.opencontainers.image.version")
     match = re.fullmatch(r"v(0(?:\.[0-9]+)+)-SAOPAULO", label or "")
     if not match:
         raise ValueError(f"Missing or invalid SP version on {image}: {label!r}")
@@ -178,7 +182,7 @@ def candidate_record(url):
         raise ValueError("Could not verify the candidate digest recorded by Actions.")
     if run_id == LEGACY_V64_RUN_ID and digests[0] != LEGACY_V64_DIGEST:
         raise ValueError("The historical v64 candidate digest does not match its original receipt.")
-    return run_id, run["run_number"], digests[0]
+    return run_id, run, digests[0]
 
 
 def report_registries(repositories, tags):
@@ -195,7 +199,8 @@ def report_registries(repositories, tags):
 def promote_stable():
     authorize()
     operation = os.environ["OPERATION"]
-    run_id, number, digest = candidate_record(os.environ["CANDIDATE_URL"])
+    run_id, build, digest = candidate_record(os.environ["CANDIDATE_URL"])
+    number = build["run_number"]
     verify_digest(f"docker://{AIS}:metabase-sp-build-{run_id}", digest)
     source = f"docker://{AIS}@{digest}"
     version = image_version(source)

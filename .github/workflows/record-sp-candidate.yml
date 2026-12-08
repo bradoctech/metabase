@@ -1,0 +1,57 @@
+name: Record candidate deployment
+
+on:
+  workflow_run:
+    workflows: [Promote branch to candidate, Promote candidate to stable]
+    types: [completed]
+    branches: [saopaulo-workflow]
+  workflow_dispatch:
+    inputs:
+      candidate_url:
+        description: Original candidate build URL currently published in AIS and GHCR
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  record:
+    if: >-
+      github.ref == 'refs/heads/saopaulo-workflow' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        ((github.event.workflow_run.path == '.github/workflows/promote-sp-candidate.yml' &&
+          startsWith(github.event.workflow_run.display_title, 'Candidate · ')) ||
+         (github.event.workflow_run.path == '.github/workflows/promote-sp-stable.yml' &&
+          startsWith(github.event.workflow_run.display_title, 'rollback-candidate · ')))))
+    concurrency:
+      group: record-metabase-sp-candidate
+      queue: max
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: .github/scripts/sp-release
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: registry.depot.dev
+          username: x-token
+          password: ${{ secrets.DEPOT_TOKEN }}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Verify the published candidate and record its deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/sp-release/deployment.py
