@@ -1,6 +1,6 @@
 # Instruções para o agente na atualização do Metabase SP
 
-Use este guia para preparar uma nova versão do Dashboards SP ou retomar uma atualização. O [README](README.md) indica onde consultar o contexto de cada versão. O [registro da v65](reaplicacao-saopaulov65.md) contém os comandos que rodaram, as revisões usadas e os resultados dessa rodada.
+Use este guia para preparar uma nova versão do Dashboards SP ou retomar uma atualização. Siga o [runbook](runbook-atualizacao.md) a partir de uma nova tag oficial do upstream. O [README](README.md) indica onde consultar o contexto de cada versão. O [registro da v65](reaplicacao-saopaulov65.md) contém os comandos que rodaram, as revisões usadas e os resultados dessa rodada.
 
 ## Antes de começar
 
@@ -11,12 +11,16 @@ Use este guia para preparar uma nova versão do Dashboards SP ou retomar uma atu
 
 ## Inventário e reaplicação seletiva
 
+A classificação do inventário vem da [EDD-1361](issue-edd-1361.md). O isolamento dos módulos de tema e marca vem da [EDD-1362](issue-edd-1362.md). Os registros das duas issues mostram como essas decisões chegaram à v65.
+
 1. Compare as duas referências **da versão anterior**. Para a atualização 64→65, a comparação foi `metabase-64-oficial..saopaulov64`. Confira a diferença de árvores, o histórico de commits e as listas históricas. Revise também correções posteriores ao fechamento anterior e confirme a presença de cada uma na revisão usada. Use os commits EDD e as listas como pistas, pois um mesmo commit pode conter adaptações do upstream e arquivos SP.
 2. Registre cada mudança candidata com comportamento, origem, caminhos antigos e novos, dependências, decisão de reaplicação e cenário de smoke. Separe **ativos próprios de SP** (brasão, fontes e tokens próprios), **adaptações** (integração com tema, componentes, backend e catálogos oficiais) e **comportamentos SP** (fluxos que precisam ser portados e testados). Inclua infraestrutura, scripts e helpers novos quando fizerem parte do fork. Atualize o inventário à medida que confirmar inclusões, substituições e adiamentos.
 3. Comece pela fundação de tema, marca, login e navegação. Avance em lotes pequenos por home e dashboards, tabelas, filtros, indicadores, gráficos, traduções e política SP, Estúdio de dados, Monitor e assinatura. Revise cedo a incorporação e as mudanças de configuração do backend que afetem o deploy. A ordem dos lotes pode acompanhar as dependências da versão alvo.
 4. Para adaptações, parta do código da versão alvo e porte o menor trecho necessário. Confira imports renomeados, pares de componente e estilo, assinaturas de APIs, paths removidos ou movidos, migrações, permissões e gates de licença. Um arquivo que mistura APIs de versões diferentes pode compilar parcialmente e falhar em outro fluxo. Preserve as versões de dependências, `bun.lock` e patches da base nova, com mudanças justificadas pelo lote.
 
 ## O que automatizar
+
+A EDD-1356 documenta como a automação passou a detectar arquivos de versões anteriores e a conferir o build de produção. Use o histórico para entender essas verificações e os itens abaixo para aplicá-las ao fluxo atual. [MVP da EDD-1356](issue-edd-1356.md) · [Complemento v2](edd-1356-v2.md)
 
 - Automatize a coleta de tags e SHAs, a comparação de árvores e renomes, a conferência dos caminhos do inventário e os relatórios de mudanças com `git diff --name-status --find-renames`, `git log` e `git show`. Use relatórios para apontar arquivos de origem ausentes, possíveis renomes e mudanças ainda sem cenário associado. Revise as classificações e os candidatos antes de editar o checkout.
 - Automatize a cópia seletiva de ativos próprios e estáveis quando a revisão de origem, o destino e a presença de alterações upstream estiverem conferidos. Adaptações e comportamentos exigem leitura dos pontos de entrada na nova versão e testes de regressão. Mantenha qualquer aplicação automatizada restrita aos caminhos revisados.
@@ -32,6 +36,8 @@ Use este guia para preparar uma nova versão do Dashboards SP ou retomar uma atu
 - **Assinatura institucional.** Exercite separadamente prévia e rodapé público/incorporado, PNG e área de transferência, PDF no navegador, PDF no servidor, corpo HTML de e-mail e mensagem Slack. O PDF anexo usa o renderer do servidor. Preserve prefixo localizado, brasão e nome em texto, sem link na assinatura e com os gates de exibição existentes. Confira vetor e cores no PDF, imagem inline por CID no e-mail e upload do brasão no Slack. Ao diagnosticar cortes, meça rodapé, iframe e contêiner externo. Em exportações estreitas, confira o tamanho de renderização e a permanência do brasão e do nome. [Assinatura na v65](reaplicacao-saopaulov65.md#lote-11--assinatura-institucional)
 
 ## Smoke e aceite
+
+Use a [checklist de smoke e homologação](checklist-smoke-test.md) para selecionar cenários e preparar perfis, dados e evidências do pacote publicado.
 
 Para cada lote de interface, crie ou atualize `docs/internal/smoke-tests/<branch>-smoke.md`. Use poucos cenários representativos com ID, pré-requisitos, passos numerados, resultado esperado e estado. Na hora do teste, traga o roteiro detalhado ao chat em lotes de até cinco cenários e inclua um modelo de retorno por ID. Registre o aceite recebido, os trechos parciais e os cenários não exercitados, com o pré-requisito de homologação quando houver.
 
