@@ -1,6 +1,6 @@
 import type { TypedMutationTrigger } from "@reduxjs/toolkit/query/react";
 import { useCallback, useMemo } from "react";
-import { t } from "ttag";
+import { c, t } from "ttag";
 import * as Yup from "yup";
 
 import { getErrorMessage } from "metabase/api/utils";
@@ -183,7 +183,10 @@ export const BaseSMTPConnectionForm = ({
     ];
 
     if (!secureMode) {
-      options.unshift({ value: "none", label: "None" });
+      options.unshift({
+        value: "none",
+        label: c("SMTP security option").t`None`,
+      });
     }
 
     return options;

@@ -13657,6 +13657,22 @@ msgid "Collection for natural language querying"
 msgstr ""
 
 #: frontend/src/metabase/admin/ai/MetabotSettingsPanel.tsx
+msgid "Let Metabot run queries and read their results"
+msgstr ""
+
+#: frontend/src/metabase/admin/ai/MetabotSettingsPanel.tsx
+msgid "Allow Metabot to read query results"
+msgstr ""
+
+#: frontend/src/metabase/admin/ai/MetabotSettingsPanel.tsx
+msgid ""
+"Metabot can run queries and read their results to answer questions, using the "
+"permissions of the person asking. The result rows are sent to your AI "
+"provider. Metabot in Slack and in embedded apps doesn't read query results, "
+"regardless of this setting."
+msgstr ""
+
+#: frontend/src/metabase/admin/ai/MetabotSettingsPanel.tsx
 msgid "Enable Embedded Metabot"
 msgstr ""
 
@@ -15033,7 +15049,7 @@ msgstr ""
 msgctxt "{0} is either \"Metabase\" or the customized name of the application."
 msgid ""
 "This will create a table for each of your models in a dedicated schema. "
-"${ 0 } will refresh them on a schedule. Questions and queries that use your "
+"{0} will refresh them on a schedule. Questions and queries that use your "
 "models will query these tables."
 msgstr ""
 
@@ -16273,6 +16289,10 @@ msgid ""
 msgstr ""
 
 #: frontend/src/metabase/admin/settings/components/ApiKeys/ManageApiKeys.tsx
+msgid "View API key usage"
+msgstr ""
+
+#: frontend/src/metabase/admin/settings/components/ApiKeys/ManageApiKeys.tsx
 msgid "Create an API key"
 msgstr ""
 
@@ -16409,6 +16429,11 @@ msgstr ""
 
 #: frontend/src/metabase/admin/settings/components/Email/BaseSMTPConnectionForm.tsx
 msgid "Error updating email settings"
+msgstr ""
+
+#: frontend/src/metabase/admin/settings/components/Email/BaseSMTPConnectionForm.tsx
+msgctxt "SMTP security option"
+msgid "None"
 msgstr ""
 
 #: frontend/src/metabase/admin/settings/components/Email/BaseSMTPConnectionForm.tsx
@@ -23018,6 +23043,10 @@ msgid "New metric"
 msgstr ""
 
 #: frontend/src/metabase/data-studio/common/utils/create-empty-space-item.ts
+msgid "Queries that change data"
+msgstr ""
+
+#: frontend/src/metabase/data-studio/common/utils/create-empty-space-item.ts
 msgid "Reusable bits of code that save your time"
 msgstr ""
 
@@ -23404,7 +23433,7 @@ msgstr ""
 #, javascript-format
 msgid ""
 "Find all your tables in {0}. Add descriptions to tables and their fields. "
-"Use {1} to define canonical filters for these tables,  and ${ 2 } for key "
+"Use {1} to define canonical filters for these tables,  and {2} for key "
 "aggregations."
 msgstr ""
 
@@ -50048,6 +50077,22 @@ msgstr ""
 
 #: frontend/src/metabase/embedding/settings/EmbeddingSecretKeyWidget.tsx
 msgid "Secret key for guest embeds"
+msgstr ""
+
+#: frontend/src/metabase/embedding-hub/pages/EmbeddingHubSecurityPage.tsx
+msgid "Published guest embeds"
+msgstr ""
+
+#: frontend/src/metabase/data-studio/actions/pages/ActionListPage/ActionListPage.tsx
+msgid "View archived actions"
+msgstr ""
+
+#: frontend/src/metabase/data-studio/actions/pages/ArchivedActionListPage/ArchivedActionListPage.tsx
+msgid "Archived actions"
+msgstr ""
+
+#: frontend/src/metabase/data-studio/actions/pages/ArchivedActionListPage/ArchivedActionListPage.tsx
+msgid "No archived actions"
 msgstr ""
 
 #: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppListPage/DataAppListEmptyState/DataAppListEmptyState.tsx
