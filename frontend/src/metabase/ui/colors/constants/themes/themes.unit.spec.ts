@@ -1,3 +1,5 @@
+import { getBaseColorsForThemeDefinitionOnly } from "../base-colors";
+
 import { getDarkTheme } from "./dark";
 import { getLightTheme } from "./light";
 
@@ -24,6 +26,18 @@ describe.each([
       .filter(([, value]) => !isWhitelabelDerived(value))
       .filter(([, value]) => !LITERAL_COLOR.test(value))
       .map(([key, value]) => `${key}: ${value}`);
+
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("dark SP theme", () => {
+  it("should replace the base Octopus shades", () => {
+    const { octopus } = getBaseColorsForThemeDefinitionOnly();
+    const octopusShades = new Set(Object.values(octopus));
+    const offenders = Object.entries(getDarkTheme().colors).filter(
+      ([, value]) => octopusShades.has(value),
+    );
 
     expect(offenders).toEqual([]);
   });
