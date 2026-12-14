@@ -190,3 +190,11 @@ A [execução do CI para `fd41cfe115c`](https://github.com/bradoctech/metabase/a
 A [execução do CI para `3f9a14d7002`](https://github.com/bradoctech/metabase/actions/runs/47907833013) passou em 07/12/2026. A imagem de verificação teve digest de manifesto OCI `sha256:1ac6e23d37adb41abff00e7a62589c962ebb9af038e10ccadd3d84029ce4baff`. O JAR extraído confirmou `v0.65.7.4-SAOPAULO`, revisão `3f9a14d`, data `2026-12-07` e o bundle `static-viz`. O contêiner iniciou com H2 isolado e passou no `/api/health`. O pipeline de deploy precisa registrar o digest da imagem que publicar.
 
 O smoke de migração a partir de uma cópia isolada da v64 continua acompanhado na [revisão de incorporação](#revisão-de-incorporação--v64-para-v65). A homologação do Estúdio e Monitor depende de banco gravável, perfis e licenças para EM65-06 a EM65-08. A assinatura exige SMTP e Slack de teste para AS65-06 e AS65-07. A publicação com prefixo de caminho e os controles para ocultar a marca também ficaram sem exercício local. [Roteiro de smoke](../smoke-tests/saopaulov65-smoke.md)
+
+## Correções após o fechamento técnico
+
+### EDD-1822 — Contraste e paleta SP
+
+A correção entrou na `saopaulov65` pela PR #162 (`1e127fad7e5`). No tema escuro, os azuis SP substituem os tons da escala `octopus` na barra da Administração, no seletor de grupos, em Permissões, nos filtros e no realce de sintaxe, logs e notificações Slack. No tema claro, o hover da árvore de Permissões passou a usar texto branco e as palavras-chave do editor SQL passaram a usar azul SP. [Configuração do tema SP](../../../frontend/src/metabase/ui/colors/constants/sp-theme.ts)
+
+O smoke local aprovou EDD-1822-01 a EDD-1822-05 e o subcenário de logs da EDD-1822-06 em claro e escuro. O subcenário Slack ficou sem execução por falta de notificações de teste. O QA tem uma checklist própria para registrar a revisão do build e o resultado em DEV. As barras pretas dos gráficos e os demais pontos de contraste relatados na issue ficam para a revisão com o time de Design System. [Aceite local](../smoke-tests/EDD-1822-smoke.md#retorno-manual) · [Checklist de QA em DEV](../smoke-tests/EDD-1822-qa.md)
