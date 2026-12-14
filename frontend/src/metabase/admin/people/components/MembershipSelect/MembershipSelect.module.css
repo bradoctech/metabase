@@ -1,4 +1,7 @@
 .membershipSelectItem {
+  --membership-hover-text: var(--mb-color-text-primary-inverse);
+  --membership-hover-background: var(--mb-color-core-filter);
+
   display: flex;
   align-items: center;
   padding-right: 1rem;
@@ -7,13 +10,18 @@
   font-weight: bold;
 
   &:hover {
-    color: var(--mb-color-text-primary-inverse);
-    background-color: var(--mb-color-core-filter);
+    color: var(--membership-hover-text);
+    background-color: var(--membership-hover-background);
 
     :global(.Icon) {
-      color: var(--mb-color-text-primary-inverse) !important;
+      color: var(--membership-hover-text) !important;
     }
   }
+}
+
+[data-mantine-color-scheme="dark"] .membershipSelectItem {
+  --membership-hover-text: var(--mb-color-sp-black);
+  --membership-hover-background: var(--mb-color-sp-blue-soft);
 }
 
 /* The row-wide membership toggle; the group-manager toggle sits beside it. */

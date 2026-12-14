@@ -1,0 +1,7 @@
+.adminGroup {
+  color: var(--mb-color-core-filter);
+}
+
+[data-mantine-color-scheme="dark"] .adminGroup {
+  color: var(--mb-color-sp-blue-soft);
+}

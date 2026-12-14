@@ -153,6 +153,7 @@ const darkThemeColors = {
   "button-primary-hover": Color(spColors.black.base)
     .mix(Color("white"), 0.25)
     .string(),
+  "navbar-admin": spColors.navy.base,
 } satisfies SpThemeColors;
 
 // Theme definitions must be literal HSLA values for static visualizations.
