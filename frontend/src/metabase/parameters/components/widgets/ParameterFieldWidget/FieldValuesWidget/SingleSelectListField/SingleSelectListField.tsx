@@ -133,10 +133,6 @@ export const SingleSelectListField = ({
     onSearchChange?.(value);
   };
 
-  const selectedBackground = isDashboardFilter
-    ? "background_surface-selected"
-    : "core-filter";
-
   const handleResetClick = () => {
     setFilter("");
     onChange([]);
@@ -181,13 +177,20 @@ export const SingleSelectListField = ({
             <li key={String(option[0])}>
               <Box
                 className={S.optionItem}
+                data-selected={(isSelected && !isDashboardFilter) || undefined}
                 data-testid={`${option[0]}-filter-value`}
                 display="inline-block"
                 w="100%"
                 p="sm"
                 bdrs="xxs"
-                c={isSelected ? "text-selected" : undefined}
-                bg={isSelected ? selectedBackground : undefined}
+                c={
+                  isSelected && isDashboardFilter ? "text-selected" : undefined
+                }
+                bg={
+                  isSelected && isDashboardFilter
+                    ? "background_surface-selected"
+                    : undefined
+                }
                 onClick={() => onClickOption(option[0])}
                 onMouseDown={(e) => e.preventDefault()}
               >

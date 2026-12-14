@@ -136,9 +136,16 @@ const lightThemeColors = {
 } satisfies SpThemeColors;
 
 const SP_DARK_BRAND_HOVER = Color(SP_BRAND).mix(Color("white"), 0.25).string();
+const SP_DARK_ADMIN_NAVBAR = {
+  base: spColors.navy.base,
+  secondary: spColors.blue.base,
+};
 
 const darkThemeColors = {
   ...SP_SHARED_COLORS,
+  "admin-navbar": SP_DARK_ADMIN_NAVBAR.base,
+  "admin-navbar-secondary": SP_DARK_ADMIN_NAVBAR.secondary,
+  "admin-navbar-inverse": SP_DARK_ADMIN_NAVBAR.secondary,
   danger: SP_BRAND,
   "background-error": spColors.red[90],
   "background-error-secondary": spColors.red[100],
@@ -153,6 +160,12 @@ const darkThemeColors = {
   "button-primary-hover": Color(spColors.black.base)
     .mix(Color("white"), 0.25)
     .string(),
+  "core-purple-saturated": spColors.skyLight.base,
+  filter: spColors.blue.medium,
+  "navbar-admin": SP_DARK_ADMIN_NAVBAR.base,
+  "navbar-admin-secondary": SP_DARK_ADMIN_NAVBAR.secondary,
+  "navbar-admin-inverse": SP_DARK_ADMIN_NAVBAR.secondary,
+  "saturated-purple": spColors.skyLight.base,
 } satisfies SpThemeColors;
 
 // Theme definitions must be literal HSLA values for static visualizations.

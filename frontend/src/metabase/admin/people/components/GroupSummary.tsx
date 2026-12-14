@@ -4,6 +4,8 @@ import { isAdminGroup, isDefaultGroup } from "metabase/common/utils/groups";
 import { Box, type BoxProps } from "metabase/ui";
 import type { GroupInfo } from "metabase-types/api";
 
+import S from "./GroupSummary.module.css";
+
 interface GroupSummaryProps extends BoxProps {
   groups: GroupInfo[];
   selectedGroupIds: number[];
@@ -23,9 +25,7 @@ export const GroupSummary = ({
   if (adminGroup && selectedGroupIds.includes(adminGroup.id)) {
     return (
       <Box component="span" {...props}>
-        <Box component="span" c="core-filter">
-          {t`Admin`}
-        </Box>
+        <span className={S.adminGroup}>{t`Admin`}</span>
         {otherGroups.length > 0 && " " + t`and` + " "}
         {otherGroups.length > 0 && (
           <Box component="span" c="core-brand">

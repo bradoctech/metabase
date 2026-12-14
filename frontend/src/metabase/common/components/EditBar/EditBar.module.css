@@ -14,7 +14,7 @@
   color: var(--mb-color-text-primary-inverse);
 }
 
-/* The admin bar is purple in both themes, so its text stays white instead of following the inverse token */
+/* The admin bar keeps a dark background in both themes. */
 .root[data-location="admin"] .content {
   color: var(--mb-color-core-white_constant);
 }

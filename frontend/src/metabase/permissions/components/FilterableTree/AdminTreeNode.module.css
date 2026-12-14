@@ -21,6 +21,7 @@
 }
 
 .adminUnselected:not([data-css-specificity-hack="🦑"]):hover {
+  color: var(--mb-color-core-white_constant);
   background-color: var(--mb-color-navbar-admin-secondary);
 }
 

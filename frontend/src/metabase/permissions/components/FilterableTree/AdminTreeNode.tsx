@@ -8,7 +8,7 @@ import { isEmbeddingHubPermissions } from "../../utils/is-embedding-hub";
 import styles from "./AdminTreeNode.module.css";
 
 /**
- * Switches between admin's purple and the hub's blue. See `is-embedding-hub.ts`.
+ * Uses the permissions tree styles for the current area. See `is-embedding-hub.ts`.
  */
 export const AdminTreeNode = forwardRef<HTMLLIElement, TreeNodeProps>(
   function AdminTreeNode(props, ref) {

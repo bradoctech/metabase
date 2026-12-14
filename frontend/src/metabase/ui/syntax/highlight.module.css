@@ -86,3 +86,11 @@
 .emphasis {
   font-style: italic;
 }
+
+[data-mantine-color-scheme="light"] {
+  .keyword,
+  .logicOperator,
+  .typeName {
+    color: var(--mb-color-sp-blue);
+  }
+}
