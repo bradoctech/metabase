@@ -12,19 +12,21 @@ import styles from "./AdminTreeNode.module.css";
  */
 export const AdminTreeNode = forwardRef<HTMLLIElement, TreeNodeProps>(
   function AdminTreeNode(props, ref) {
-    const className = getTreeNodeClassName(
-      isEmbeddingHubPermissions(),
-      props.isSelected,
-    );
+    if (isEmbeddingHubPermissions()) {
+      const className = props.isSelected
+        ? styles.hubSelected
+        : styles.hubUnselected;
 
-    return <Tree.Node {...props} ref={ref} className={className} />;
+      return <Tree.Node {...props} ref={ref} className={className} />;
+    }
+
+    return (
+      <Tree.Node
+        {...props}
+        ref={ref}
+        className={styles.adminItem}
+        aria-current={props.isSelected || undefined}
+      />
+    );
   },
 );
-
-function getTreeNodeClassName(isEmbeddingHub: boolean, isSelected: boolean) {
-  if (isEmbeddingHub) {
-    return isSelected ? styles.hubSelected : styles.hubUnselected;
-  }
-
-  return isSelected ? styles.adminSelected : styles.adminUnselected;
-}
