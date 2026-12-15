@@ -39,23 +39,39 @@ const itemGroups = [
 
 const placeholder = "Search for an item";
 
-const setup = () => {
+const setup = (selectedId?: number) => {
+  const onSelect = jest.fn();
   render(
     <FilterableTree
       itemGroups={itemGroups}
       placeholder={placeholder}
-      onSelect={jest.fn()}
+      selectedId={selectedId}
+      onSelect={onSelect}
     />,
   );
 
   const filterInput = screen.getByPlaceholderText(placeholder);
 
-  return { filterInput };
+  return { filterInput, onSelect };
 };
 
 describe("FilterableTree", () => {
   beforeAll(() => {
     jest.useFakeTimers();
+  });
+
+  it("keeps the current item when hovering another item", () => {
+    const { onSelect } = setup(1);
+    const current = screen.getByRole("menuitem", { current: true });
+    const other = screen.getByRole("menuitem", { name: "Item 2 in Group 1" });
+
+    fireEvent.mouseOver(other);
+
+    expect(screen.getByRole("menuitem", { current: true })).toBe(current);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    fireEvent.click(other);
+    expect(onSelect).toHaveBeenCalledWith(itemGroups[0][1]);
   });
 
   it("allows to filter tree items", () => {
