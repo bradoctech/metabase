@@ -201,4 +201,4 @@ O smoke local aprovou EDD-1822-01 a EDD-1822-05 e o subcenário de logs da EDD-1
 
 ### EDD-1904 — Menu lateral de Permissões
 
-A árvore lateral de **Administração → Permissões** usa os mesmos tokens de Configuração para o fundo de hover e seleção em cada tema, o intervalo entre linhas e o recuo lateral. Os rótulos usam peso regular, os ícones usam a cor de marca e o item ativo é destacado pelo fundo. O ajuste substitui os fundos da árvore validados em EDD-1822-03. O aceite visual em claro e escuro aguarda retorno. [Smoke da EDD-1904](../smoke-tests/EDD-1904-smoke.md)
+A árvore lateral de **Administração → Permissões** usa os mesmos tokens de Configuração para o fundo de hover e seleção em cada tema, o intervalo entre linhas e o recuo lateral. Os rótulos usam peso regular, os ícones usam a cor de marca e o item ativo é destacado pelo fundo. O ajuste substitui os fundos da árvore validados em EDD-1822-03. O usuário aprovou EDD-1904-01 e EDD-1904-02 em claro e escuro. As capturas registram a árvore de grupos e as telas de banco de dados, coleções e confirmação de alteração nos dois temas. [Smoke da EDD-1904](../smoke-tests/EDD-1904-smoke.md)

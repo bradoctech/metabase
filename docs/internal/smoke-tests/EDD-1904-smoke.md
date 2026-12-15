@@ -4,8 +4,8 @@ Use um build com a EDD-1904 e uma conta administradora. Para homologar em DEV, c
 
 | ID | Cenário | Estado do aceite |
 | --- | --- | --- |
-| EDD-1904-01 | Comparação entre Configuração e Permissões por grupo | Reteste pendente após ajuste de espaçamento e contorno |
-| EDD-1904-02 | Navegação, expansão e cancelamento em Permissões | Não exercitado |
+| EDD-1904-01 | Comparação entre Configuração e Permissões por grupo | OK nos temas claro e escuro |
+| EDD-1904-02 | Navegação, expansão e cancelamento em Permissões | OK nos temas claro e escuro |
 
 ## EDD-1904-01 — Estados do item na visão por grupos
 
@@ -29,7 +29,9 @@ Use um build com a EDD-1904 e uma conta administradora. Para homologar em DEV, c
 
 ## Retorno manual
 
-Em 15/12/2026, o usuário observou uma diferença no espaçamento entre linhas e pediu a remoção do contorno do item ativo. O ajuste foi aplicado e aguarda reteste em claro e escuro.
+Em 15/12/2026, o usuário observou uma diferença no espaçamento entre linhas e pediu a remoção do contorno do item ativo. No reteste, aprovou o EDD-1904-01 nos temas claro e escuro. As três capturas de **Permissões → Dados → Grupos** mostram o espaçamento entre linhas e **Administradores** selecionado pelo fundo, sem contorno. As capturas com hover mostram **Todos os usuários** destacado sem trocar o grupo exibido no painel.
+
+No retorno seguinte, o usuário aprovou o EDD-1904-02 nos temas claro e escuro. As três capturas do tema escuro mostram a tabela **Accounts** selecionada no **Sample Database**, a coleção **Examples** selecionada durante o hover sobre **Smoke Home V65** e a confirmação de alteração de acesso com a opção **Cancelar**. As três capturas do tema claro mostram **Analytic Events** selecionada, a mesma confirmação de alteração de acesso aberta em **Accounts** e a coleção **Examples** selecionada. A navegação por teclado e a conclusão do cancelamento constam no aceite manual.
 
 Registre **OK**, **Falhou** ou **Não exercitado** por tema. Se faltar um pré-requisito, indique qual passo ficou sem exercício. Para EDD-1904-01, anexe a comparação de Configuração e Permissões no mesmo tema.
 
