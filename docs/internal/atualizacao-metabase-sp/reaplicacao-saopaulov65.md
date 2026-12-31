@@ -193,6 +193,12 @@ O smoke de migração a partir de uma cópia isolada da v64 continua acompanhado
 
 ## Correções após o fechamento técnico
 
+### EDD-1821 — Traduções em pt-BR no Estúdio de dados e na Administração
+
+A correção entrou na `saopaulov65` pela PR #161 (`03dc6253bd1`, patch `864ac79020b`). Foram ajustados os textos do Guia do Estúdio, da persistência de modelos e das Ações de dados, o link de uso das chaves de API, a opção **Nenhuma** em Segurança SMTP, o título das incorporações de convidados publicadas e a configuração de leitura de resultados pelo Metabot. [PR #161](https://github.com/bradoctech/metabase/pull/161)
+
+Em 09/12/2026, os sete cenários receberam aceite manual local, incluindo o reteste de Ações arquivadas e as verificações da Central de incorporação e do Metabot. [Roteiro e aceite local](../smoke-tests/EDD-1821-smoke.md#retorno-manual)
+
 ### EDD-1822 — Contraste e paleta SP
 
 A correção entrou na `saopaulov65` pela PR #162 (`1e127fad7e5`). No tema escuro, os azuis SP substituem os tons da escala `octopus` na barra da Administração, no seletor de grupos, em Permissões, nos filtros e no realce de sintaxe, logs e notificações Slack. No tema claro, o hover da árvore de Permissões passou a usar texto branco e as palavras-chave do editor SQL passaram a usar azul SP. [Configuração do tema SP](../../../frontend/src/metabase/ui/colors/constants/sp-theme.ts)
@@ -200,5 +206,7 @@ A correção entrou na `saopaulov65` pela PR #162 (`1e127fad7e5`). No tema escur
 O smoke local aprovou EDD-1822-01 a EDD-1822-05 e o subcenário de logs da EDD-1822-06 em claro e escuro. O subcenário Slack ficou sem execução por falta de notificações de teste. O QA tem uma checklist própria para registrar a revisão do build e o resultado em DEV. As barras pretas dos gráficos e os demais pontos de contraste relatados na issue ficam para a revisão com o time de Design System. [Aceite local](../smoke-tests/EDD-1822-smoke.md#retorno-manual) · [Checklist de QA em DEV](../smoke-tests/EDD-1822-qa.md)
 
 ### EDD-1904 — Menu lateral de Permissões
+
+A correção entrou na `saopaulov65` em 15/12/2026 pela PR #163 (`a6f3e67a199`, patch `d11e750ecd2`). [PR #163](https://github.com/bradoctech/metabase/pull/163)
 
 A árvore lateral de **Administração → Permissões** usa os mesmos tokens de Configuração para o fundo de hover e seleção em cada tema, o intervalo entre linhas e o recuo lateral. Os rótulos usam peso regular, os ícones usam a cor de marca e o item ativo é destacado pelo fundo. O ajuste substitui os fundos da árvore validados em EDD-1822-03. O usuário aprovou EDD-1904-01 e EDD-1904-02 em claro e escuro. As capturas registram a árvore de grupos e as telas de banco de dados, coleções e confirmação de alteração nos dois temas. [Smoke da EDD-1904](../smoke-tests/EDD-1904-smoke.md)
